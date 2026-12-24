@@ -8,10 +8,13 @@ type Props = {
   pendingText?: string;
   className?: string;
   disabled?: boolean;
+  /** Pending state from useActionForm; useFormStatus doesn't see submissions made through onSubmit. */
+  pending?: boolean;
 };
 
-export default function SubmitButton({ children, pendingText, className, disabled = false }: Props) {
-  const { pending } = useFormStatus();
+export default function SubmitButton({ children, pendingText, className, disabled = false, pending: pendingProp }: Props) {
+  const status = useFormStatus();
+  const pending = pendingProp || status.pending;
 
   return (
     <button type="submit" disabled={pending || disabled} aria-busy={pending} className={className}>

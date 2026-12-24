@@ -67,3 +67,28 @@ export type IbadahRuling = {
   created_at: string;
   updated_at: string;
 };
+
+export type MediaSection = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  icon: string;
+  sort_order: number;
+  created_at: string;
+};
+
+export type MediaItem = {
+  id: string;
+  section_id: string;
+  title: string;
+  description: string | null;
+  speaker: string | null;
+  youtube_id: string;
+  duration_seconds: number | null;
+  recorded_at: string | null;
+  published: boolean;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+};

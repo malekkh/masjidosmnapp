@@ -17,7 +17,7 @@ export default async function SocialLinks() {
   if (links.length === 0) return null;
 
   return (
-    <div className="flex gap-3 text-emerald-100/70">
+    <div className="flex flex-wrap items-center justify-center gap-3">
       {links.map((link) => {
         const Icon = ICONS[link.platform] ?? ExternalLink;
         return (
@@ -27,9 +27,9 @@ export default async function SocialLinks() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={link.platform}
-            className="hover:text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-emerald-50 transition-colors hover:bg-[var(--amber)] hover:text-[var(--emerald-deep)]"
           >
-            <Icon size={18} />
+            <Icon size={17} />
           </a>
         );
       })}

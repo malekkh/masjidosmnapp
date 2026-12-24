@@ -1,96 +1,159 @@
-import { ArrowLeft, BookOpen, CalendarDays, ChevronLeft, Clock3, HeartHandshake, MapPin, MessageCircleQuestion, MoonStar } from "lucide-react";
 import Link from "next/link";
+import {
+  ArrowLeft,
+  BookOpen,
+  CalendarDays,
+  ChevronLeft,
+  HeartHandshake,
+  LayoutGrid,
+  MessageCircleQuestion,
+  MoonStar,
+  Scale,
+  Sparkles,
+} from "lucide-react";
 import HonorificSuffix from "@/components/HonorificSuffix";
-import SiteHeader from "@/components/SiteHeader";
+import SectionHeading from "@/components/SectionHeading";
 import SiteFooter from "@/components/SiteFooter";
-import { formatPrayerTime, getTodayPrayerTimes, prayerLabel, type PrayerTimes } from "@/lib/prayer-times";
-import { MOSQUE_LOCATION_NAME, PRAYER_TIMES_SOURCE_NAME } from "@/lib/constants";
+import SiteHeader from "@/components/SiteHeader";
+import { mediaIcon } from "@/components/media/MediaIcon";
+import MediaSectionBlock from "@/components/media/MediaSectionBlock";
+import { getLatestMediaBySection, getMediaSections, getSiteStats } from "@/lib/media";
 
-const quickLinks = [
-  ["القرآن الكريم", "تلاوة وتدبر", BookOpen, "/quran"],
-  ["أذكار", "حصن المسلم", MoonStar, "/adhkar"],
-  ["أحكام العبادات", "فتاوى موثّقة", HeartHandshake, "/ibadah"],
-  ["اسأل عن دينك", "إجابة موثوقة", MessageCircleQuestion, "/fatawa"],
-  ["إعلانات المسجد", "آخر المستجدات", CalendarDays, "/announcements"],
+const services = [
+  { title: "القرآن الكريم", detail: "تلاوة وتدبر بالمصحف", icon: BookOpen, href: "/quran" },
+  { title: "أذكار", detail: "حصن المسلم", icon: MoonStar, href: "/adhkar" },
+  { title: "أحكام العبادات", detail: "أحكام فقهية موثّقة", icon: HeartHandshake, href: "/ibadah" },
+  { title: "اسأل عن دينك", detail: "إجابات من أهل العلم", icon: MessageCircleQuestion, href: "/fatawa" },
+  { title: "إعلانات المسجد", detail: "الدروس والفعاليات", icon: CalendarDays, href: "/announcements" },
 ] as const;
 
-const PRAYER_ORDER: (keyof PrayerTimes)[] = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"];
+const LATEST_PER_SECTION = 4;
 
 export default async function Home() {
-  const prayerTimes = await getTodayPrayerTimes();
+  const [sections, latest, stats] = await Promise.all([
+    getMediaSections(),
+    getLatestMediaBySection(LATEST_PER_SECTION),
+    getSiteStats(),
+  ]);
+
+  const statTiles = [
+    ...sections.map((section) => ({
+      label: section.name,
+      value: stats.sectionCounts[section.slug] ?? 0,
+      icon: mediaIcon(section.icon),
+    })),
+    { label: "فتوى منشورة", value: stats.fatawa, icon: MessageCircleQuestion },
+    { label: "حكمًا فقهيًا موثّقًا", value: stats.rulings, icon: Scale },
+  ];
 
   return (
-    <main className="min-h-screen overflow-hidden">
+    <main className="min-h-screen">
       <SiteHeader />
 
-      <section id="prayer" className="mx-auto grid max-w-7xl gap-10 px-5 pb-12 pt-8 lg:grid-cols-[1.05fr_0.95fr] lg:px-10 lg:pb-20 lg:pt-16">
-        <div className="flex flex-col justify-center">
-          <p className="mb-5 flex items-center gap-2 text-sm font-bold text-[var(--amber)]">
-            <span className="h-px w-8 bg-[var(--amber)]" /> السلام عليكم ورحمة الله وبركاته
+      {/* Hero */}
+      <section className="hero-pattern relative flex min-h-[420px] items-center overflow-hidden text-white sm:min-h-[480px] md:min-h-[540px]">
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-black/15" />
+        <div className="relative mx-auto w-full max-w-4xl px-5 py-16 text-center md:py-24">
+          <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-medium text-emerald-50 backdrop-blur sm:text-sm">
+            <Sparkles size={15} className="text-[var(--amber)]" />
+            السلام عليكم ورحمة الله وبركاته
           </p>
-          <h1 className="max-w-xl text-4xl font-black leading-[1.25] tracking-tight text-[var(--emerald-deep)] sm:text-5xl">
+          <h1 className="text-4xl font-bold leading-[1.3] sm:text-5xl md:text-6xl">
             مسجد عثمان بن عفان
-            <HonorificSuffix sizeClassName="text-[0.5em]" />
+            <HonorificSuffix sizeClassName="text-[0.45em]" />
           </h1>
-          <p className="mt-6 max-w-lg text-base leading-8 text-[var(--muted)]">
-            نقرّب إليكم المسجد، ونشارككم مواقيت الصلاة والدروس والذكر في كل يوم.
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-emerald-50/80 md:text-lg">
+            منبرٌ للعلم والذكر في برقايل - عكار. تابعوا المحاضرات والمجالس العلمية وخطب الجمعة، واقرؤوا القرآن، واسألوا عن دينكم.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/quran" className="flex items-center gap-2 rounded-xl bg-[var(--emerald)] px-5 py-3 text-sm font-bold text-white">
-              ابدأ التلاوة <ArrowLeft size={17} />
-            </Link>
+
+          <div className="mx-auto mt-8 flex max-w-2xl flex-wrap items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/10 p-2 shadow-2xl shadow-black/20 backdrop-blur-xl sm:rounded-[28px] sm:p-3">
+            {sections.map((section) => {
+              const Icon = mediaIcon(section.icon);
+              return (
+                <Link
+                  key={section.id}
+                  href={`/media/${section.slug}`}
+                  className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white/10 px-4 py-3 text-sm font-medium transition-colors hover:bg-white hover:text-[var(--emerald-deep)] sm:rounded-2xl"
+                >
+                  <Icon size={17} />
+                  {section.name}
+                </Link>
+              );
+            })}
           </div>
         </div>
+      </section>
 
-        <div className="relative rounded-[2rem] bg-[var(--emerald-deep)] p-6 text-white shadow-2xl sm:p-9">
-          <div className="relative flex items-start justify-between">
-            <div>
-              <p className="text-sm text-emerald-100/70">{prayerTimes?.hijriDate ?? "مواقيت اليوم"}</p>
-              <h2 className="mt-2 text-2xl font-extrabold">مواقيت الصلاة اليوم</h2>
-            </div>
-            <Clock3 className="text-[var(--amber)]" size={27} />
+      <div className="space-y-16 pb-16 pt-14 md:space-y-20 md:pt-16">
+        {/* Services */}
+        <section className="mx-auto max-w-7xl px-5 lg:px-10">
+          <SectionHeading badge="خدمات المسجد" icon={LayoutGrid} title="كل ما تحتاجه في مكان واحد" description="القرآن والأذكار والأحكام والفتاوى وإعلانات المسجد" />
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-5">
+            {services.map(({ title, detail, icon: Icon, href }, index) => (
+              <Link
+                key={href}
+                href={href}
+                className={`group flex flex-col items-center gap-3 rounded-2xl border border-[var(--line)] bg-white p-5 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${
+                  index === services.length - 1 ? "col-span-2 lg:col-span-1" : ""
+                }`}
+              >
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--tint)] text-[var(--emerald)] transition-colors group-hover:bg-[var(--emerald)] group-hover:text-white">
+                  <Icon size={22} />
+                </span>
+                <span>
+                  <strong className="block text-sm font-bold text-[var(--emerald-deep)] sm:text-base">{title}</strong>
+                  <small className="mt-1 block text-xs text-[var(--muted)]">{detail}</small>
+                </span>
+                <ChevronLeft size={16} className="text-[var(--muted)] transition-transform group-hover:-translate-x-1" />
+              </Link>
+            ))}
           </div>
+        </section>
 
-          {prayerTimes ? (
-            <div className="mt-8 grid grid-cols-3 gap-2 sm:grid-cols-6">
-              {PRAYER_ORDER.map((key) => (
-                <div key={key} className="rounded-xl bg-white/7 px-1 py-3 text-center">
-                  <p className="text-xs opacity-75">{prayerLabel(key)}</p>
-                  <p className="mt-1 text-lg font-bold">{formatPrayerTime(prayerTimes.timings[key])}</p>
-                </div>
-              ))}
+        {/* Media sections, alternating background */}
+        {sections.map((section, index) => (
+          <section key={section.id} className={index % 2 === 1 ? "border-y border-[var(--line)] bg-white py-14 md:py-16" : ""}>
+            <div className="mx-auto max-w-7xl px-5 lg:px-10">
+              <MediaSectionBlock section={section} items={latest.get(section.id) ?? []} />
             </div>
-          ) : (
-            <p className="mt-8 rounded-xl bg-white/7 p-4 text-center text-sm text-emerald-100/70">
-              تعذّر جلب مواقيت الصلاة حاليًا، يرجى المحاولة لاحقًا.
+          </section>
+        ))}
+
+        {/* By the numbers */}
+        <section className="mx-auto max-w-7xl px-5 lg:px-10">
+          <SectionHeading badge="بالأرقام" icon={Sparkles} title="عطاء المسجد العلمي" description="ما نُشر حتى اليوم على منصة المسجد" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">
+            {statTiles.map(({ label, value, icon: Icon }, index) => (
+              <div
+                key={label}
+                className={`rounded-2xl border border-[var(--line)] bg-white p-5 text-center shadow-sm transition-shadow hover:shadow-md sm:p-6 ${
+                  index === statTiles.length - 1 && statTiles.length % 2 === 1 ? "col-span-2 sm:col-span-1" : ""
+                }`}
+              >
+                <Icon className="mx-auto mb-3 text-[var(--amber)]" size={26} />
+                <div className="text-2xl font-bold text-[var(--emerald)] sm:text-3xl">{value.toLocaleString("ar-LB")}</div>
+                <div className="mt-1 text-xs font-medium text-[var(--muted)] sm:text-sm">{label}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Call to action */}
+        <section className="mx-auto max-w-7xl px-5 lg:px-10">
+          <div className="hero-pattern flex flex-col items-center gap-5 overflow-hidden rounded-3xl px-6 py-12 text-center text-white sm:px-12">
+            <h2 className="text-2xl font-bold sm:text-3xl">عندك سؤال في أمور دينك؟</h2>
+            <p className="max-w-xl text-sm leading-7 text-emerald-50/80 sm:text-base">
+              أرسل سؤالك، ويجيب عنه مشايخ المسجد، وتُنشر الإجابات ليستفيد منها الجميع.
             </p>
-          )}
-
-          <div className="mt-8 flex items-center justify-between border-t border-white/10 pt-5 text-xs text-emerald-100/70">
-            <span className="flex items-center gap-1.5">
-              <MapPin size={14} /> {MOSQUE_LOCATION_NAME}
-            </span>
-            <span>{PRAYER_TIMES_SOURCE_NAME}</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="border-y border-[var(--line)] bg-white/60">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-[var(--line)] px-5 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-5 lg:px-10">
-          {quickLinks.map(([title, detail, Icon, href]) => (
-            <Link href={href} key={title} className="group flex items-center gap-4 px-2 py-5 sm:px-6">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#e7f1eb] text-[var(--emerald)]">
-                <Icon size={22} />
-              </span>
-              <span>
-                <strong className="block text-sm text-[var(--emerald-deep)]">{title}</strong>
-                <small className="text-xs text-[var(--muted)]">{detail}</small>
-              </span>
-              <ChevronLeft className="mr-auto text-[var(--muted)]" size={17} />
+            <Link
+              href="/fatawa"
+              className="flex items-center gap-2 rounded-xl bg-[var(--amber)] px-6 py-3 text-sm font-bold text-[var(--emerald-deep)] shadow-lg transition-transform hover:-translate-y-0.5"
+            >
+              اطرح سؤالك <ArrowLeft size={17} />
             </Link>
-          ))}
-        </div>
-      </section>
+          </div>
+        </section>
+      </div>
 
       <SiteFooter />
     </main>

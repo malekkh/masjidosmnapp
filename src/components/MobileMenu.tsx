@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-
-type NavLink = { href: string; label: string };
+import { isActive, type NavLink } from "@/components/NavLinks";
 
 export default function MobileMenu({ links }: { links: NavLink[] }) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     if (!open) return;
@@ -19,7 +20,7 @@ export default function MobileMenu({ links }: { links: NavLink[] }) {
   }, [open]);
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button
         type="button"
         aria-label={open ? "إغلاق القائمة" : "فتح القائمة"}
@@ -42,14 +43,17 @@ export default function MobileMenu({ links }: { links: NavLink[] }) {
           />
           <nav
             id="mobile-menu-panel"
-            className="absolute inset-x-5 top-[4.5rem] z-50 flex flex-col gap-1 rounded-2xl border border-[var(--line)] bg-white p-3 text-sm font-semibold text-[var(--muted)] shadow-xl"
+            className="absolute inset-x-5 top-[5.25rem] z-50 flex flex-col gap-1 rounded-2xl border border-[var(--line)] bg-white p-3 text-sm font-semibold text-[var(--muted)] shadow-xl"
           >
             {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="rounded-xl px-4 py-3 hover:bg-[#e7f1eb] hover:text-[var(--emerald-deep)]"
+                aria-current={isActive(pathname, link.href) ? "page" : undefined}
+                className={`rounded-xl px-4 py-3 hover:bg-[var(--tint)] hover:text-[var(--emerald-deep)] ${
+                  isActive(pathname, link.href) ? "bg-[var(--tint)] text-[var(--emerald)]" : ""
+                }`}
               >
                 {link.label}
               </Link>
