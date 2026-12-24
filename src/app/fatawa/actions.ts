@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUserId } from "@/lib/auth";
+import { sql } from "@/lib/db";
 
 export type SubmitQuestionState = { error?: string; success?: boolean };
 
@@ -14,19 +15,18 @@ export async function submitQuestion(_prevState: SubmitQuestionState, formData: 
     return { error: "يرجى كتابة سؤال لا يقل عن 10 أحرف." };
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const userId = await getCurrentUserId();
 
-  const { error } = await supabase.from("questions").insert({
-    question,
-    category,
-    is_anonymous: isAnonymous,
-    user_id: user && !isAnonymous ? user.id : null,
-  });
-
-  if (error) {
+  try {
+    await sql`
+      insert into questions ${sql({
+        question,
+        category,
+        is_anonymous: isAnonymous,
+        user_id: userId && !isAnonymous ? userId : null,
+      })}
+    `;
+  } catch {
     return { error: "تعذّر إرسال السؤال، يرجى المحاولة مرة أخرى." };
   }
 

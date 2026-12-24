@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { CalendarDays } from "lucide-react";
 import { getCurrentProfile } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { Announcement } from "@/lib/types";
 import CreateAnnouncementForm from "@/components/CreateAnnouncementForm";
 import AnnouncementItemForm from "@/components/AnnouncementItemForm";
@@ -17,13 +17,10 @@ export default async function AdminAnnouncementsPage() {
     );
   }
 
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("announcements")
-    .select("*")
-    .order("starts_at", { ascending: false });
-  if (error) throw new Error(`Announcement list failed: ${error.message}`);
-  const announcements = (data as Announcement[]) ?? [];
+  const sql = await db();
+  const announcements = await sql<Announcement[]>`
+    select * from announcements order by starts_at desc
+  `;
 
   return (
     <div className="mx-auto max-w-5xl">

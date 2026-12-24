@@ -1,23 +1,26 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { getProfileWithRole } from "@/lib/auth";
+import { sql } from "@/lib/db";
+import { isUuid } from "@/lib/uuid";
+
+// Previously enforced by the "Sheikhs can moderate questions" RLS policy.
+const MODERATORS = ["admin", "sheikh"] as const;
 
 export async function answerQuestion(formData: FormData) {
   const questionId = String(formData.get("questionId"));
   const answer = String(formData.get("answer") ?? "").trim();
-  if (!answer) return;
+  if (!answer || !isUuid(questionId)) return;
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return;
+  const profile = await getProfileWithRole(...MODERATORS);
+  if (!profile) return;
 
-  await supabase
-    .from("questions")
-    .update({ answer, status: "answered", answered_by: user.id, answered_at: new Date().toISOString() })
-    .eq("id", questionId);
+  await sql`
+    update questions
+    set answer = ${answer}, status = 'answered', answered_by = ${profile.id}, answered_at = now()
+    where id = ${questionId}
+  `;
 
   revalidatePath("/dashboard/questions");
   revalidatePath("/fatawa");
@@ -25,9 +28,12 @@ export async function answerQuestion(formData: FormData) {
 
 export async function rejectQuestion(formData: FormData) {
   const questionId = String(formData.get("questionId"));
+  if (!isUuid(questionId)) return;
 
-  const supabase = await createClient();
-  await supabase.from("questions").update({ status: "rejected" }).eq("id", questionId);
+  const profile = await getProfileWithRole(...MODERATORS);
+  if (!profile) return;
+
+  await sql`update questions set status = 'rejected' where id = ${questionId}`;
 
   revalidatePath("/dashboard/questions");
 }

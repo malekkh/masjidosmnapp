@@ -1,13 +1,18 @@
 import { CheckCircle2, ClipboardList } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import { getProfileWithRole } from "@/lib/auth";
+import { db } from "@/lib/db";
 
 export default async function DashboardOverviewPage() {
-  const supabase = await createClient();
+  if (!(await getProfileWithRole("admin", "sheikh"))) redirect("/dashboard/login");
 
-  const [{ count: pendingCount }, { count: answeredCount }] = await Promise.all([
-    supabase.from("questions").select("*", { count: "exact", head: true }).eq("status", "pending"),
-    supabase.from("questions").select("*", { count: "exact", head: true }).eq("status", "answered"),
-  ]);
+  const sql = await db();
+  const [{ pendingCount, answeredCount }] = await sql<{ pendingCount: number; answeredCount: number }[]>`
+    select
+      count(*) filter (where status = 'pending')::int as "pendingCount",
+      count(*) filter (where status = 'answered')::int as "answeredCount"
+    from questions
+  `;
 
   return (
     <div className="mx-auto max-w-7xl">

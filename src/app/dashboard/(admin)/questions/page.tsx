@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import { getProfileWithRole } from "@/lib/auth";
+import { db } from "@/lib/db";
 import type { Question, QuestionStatus } from "@/lib/types";
 import SubmitButton from "@/components/SubmitButton";
 import AnswerEditor from "@/components/AnswerEditor";
@@ -19,16 +21,14 @@ export default async function QuestionsPage({
   searchParams: Promise<{ status?: string }>;
 }) {
   const { status } = await searchParams;
-  const activeStatus: QuestionStatus = (status as QuestionStatus) ?? "pending";
+  const activeStatus: QuestionStatus = TABS.find((tab) => tab.value === status)?.value ?? "pending";
 
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("questions")
-    .select("*")
-    .eq("status", activeStatus)
-    .order("created_at", { ascending: false });
+  if (!(await getProfileWithRole("admin", "sheikh"))) redirect("/dashboard/login");
 
-  const questions = (data as Question[]) ?? [];
+  const sql = await db();
+  const questions = await sql<Question[]>`
+    select * from questions where status = ${activeStatus} order by created_at desc
+  `;
 
   return (
     <div className="mx-auto max-w-4xl">

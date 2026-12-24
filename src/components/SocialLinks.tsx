@@ -1,5 +1,5 @@
 import { ExternalLink } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { SocialLink } from "@/lib/types";
 import { FacebookIcon, InstagramIcon, TiktokIcon, WhatsappIcon, YoutubeIcon } from "@/components/icons/SocialIcons";
 
@@ -12,13 +12,8 @@ const ICONS: Record<string, (props: { size?: number; className?: string }) => Re
 };
 
 export default async function SocialLinks() {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("social_links")
-    .select("*")
-    .order("sort_order", { ascending: true });
-
-  const links = (data as SocialLink[]) ?? [];
+  const sql = await db();
+  const links = await sql<SocialLink[]>`select * from social_links order by sort_order`;
   if (links.length === 0) return null;
 
   return (

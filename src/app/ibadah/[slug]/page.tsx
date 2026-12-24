@@ -3,31 +3,24 @@ import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { IbadahCategory, IbadahRuling } from "@/lib/types";
 
 export default async function IbadahCategoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
-  const supabase = await createClient();
-  const { data: category } = await supabase
-    .from("ibadah_categories")
-    .select("*")
-    .eq("slug", slug)
-    .maybeSingle();
+  const sql = await db();
+  const [currentCategory] = await sql<IbadahCategory[]>`
+    select * from ibadah_categories where slug = ${slug}
+  `;
+  if (!currentCategory) notFound();
 
-  if (!category) notFound();
-  const currentCategory = category as IbadahCategory;
-
-  const { data, error } = await supabase
-    .from("ibadah_rulings")
-    .select("id, category_id, title, definition, question, answer, source_name, source_url, scholar, madhhab, verified, sort_order, created_at, updated_at")
-    .eq("category_id", currentCategory.id)
-    .eq("verified", true)
-    .order("sort_order");
-
-  if (error) throw new Error(`Ibadah rulings fetch failed: ${error.message}`);
-  const rulings = (data as IbadahRuling[]) ?? [];
+  const rulings = await sql<IbadahRuling[]>`
+    select id, category_id, title, definition, question, answer, source_name, source_url, scholar, madhhab, verified, sort_order, created_at, updated_at
+    from ibadah_rulings
+    where category_id = ${currentCategory.id} and verified = true
+    order by sort_order
+  `;
 
   return (
     <main className="min-h-screen">

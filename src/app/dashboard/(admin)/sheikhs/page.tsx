@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { UserRound } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import { getCurrentProfile } from "@/lib/auth";
 import type { Profile } from "@/lib/types";
 import CreateSheikhForm from "@/components/CreateSheikhForm";
@@ -9,14 +9,10 @@ export default async function SheikhsPage() {
   const profile = await getCurrentProfile();
   if (!profile || profile.role !== "admin") redirect("/dashboard");
 
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("role", "sheikh")
-    .order("created_at", { ascending: false });
-
-  const sheikhs = (data as Profile[]) ?? [];
+  const sql = await db();
+  const sheikhs = await sql<Profile[]>`
+    select * from profiles where role = 'sheikh' order by created_at desc
+  `;
 
   return (
     <div className="mx-auto max-w-3xl">

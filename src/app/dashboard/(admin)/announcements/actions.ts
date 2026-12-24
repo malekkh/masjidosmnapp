@@ -1,8 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
-import { getCurrentProfile } from "@/lib/auth";
+import { getProfileWithRole } from "@/lib/auth";
+import { sql } from "@/lib/db";
+import { isUuid } from "@/lib/uuid";
 
 export type AnnouncementActionState = { error?: string; success?: boolean };
 
@@ -26,9 +27,12 @@ function readAnnouncement(formData: FormData) {
   };
 }
 
-async function requireAdmin() {
-  const profile = await getCurrentProfile();
-  return profile?.role === "admin" ? profile : null;
+function requireAdmin() {
+  return getProfileWithRole("admin");
+}
+
+function dbErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : String(error);
 }
 
 export async function createAnnouncement(
@@ -41,18 +45,11 @@ export async function createAnnouncement(
   const announcement = readAnnouncement(formData);
   if (!announcement) return { error: "يرجى إدخال العنوان والتاريخ بشكل صحيح." };
 
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("announcements")
-    .insert({ ...announcement, created_by: profile.id })
-    .select()
-    .single();
-
-  if (error) return { error: `تعذّر حفظ الإعلان: ${error.message}` };
-  if (!data)
-    return {
-      error: "تعذّر حفظ الإعلان: لم يتم إرجاع أي بيانات من قاعدة البيانات.",
-    };
+  try {
+    await sql`insert into announcements ${sql({ ...announcement, created_by: profile.id })}`;
+  } catch (error) {
+    return { error: `تعذّر حفظ الإعلان: ${dbErrorMessage(error)}` };
+  }
 
   revalidatePath("/announcements");
   revalidatePath("/dashboard/announcements");
@@ -68,21 +65,14 @@ export async function updateAnnouncement(
 
   const announcement = readAnnouncement(formData);
   const id = String(formData.get("id") ?? "");
-  if (!announcement || !id) return { error: "بيانات الإعلان غير مكتملة." };
+  if (!announcement || !isUuid(id)) return { error: "بيانات الإعلان غير مكتملة." };
 
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("announcements")
-    .update(announcement)
-    .eq("id", id)
-    .select()
-    .single();
-
-  if (error) return { error: `تعذّر تحديث الإعلان: ${error.message}` };
-  if (!data)
-    return {
-      error: "تعذّر تحديث الإعلان: لم يتم إرجاع أي بيانات من قاعدة البيانات.",
-    };
+  try {
+    const updated = await sql`update announcements set ${sql(announcement)} where id = ${id} returning id`;
+    if (updated.length === 0) return { error: "تعذّر تحديث الإعلان: الإعلان غير موجود." };
+  } catch (error) {
+    return { error: `تعذّر تحديث الإعلان: ${dbErrorMessage(error)}` };
+  }
 
   revalidatePath("/announcements");
   revalidatePath("/dashboard/announcements");
@@ -97,11 +87,13 @@ export async function deleteAnnouncement(
   if (!profile) return { error: "هذا الإجراء متاح للمسؤول فقط." };
 
   const id = String(formData.get("id") ?? "");
-  if (!id) return { error: "معرّف الإعلان مطلوب." };
+  if (!isUuid(id)) return { error: "معرّف الإعلان مطلوب." };
 
-  const supabase = await createClient();
-  const { error } = await supabase.from("announcements").delete().eq("id", id);
-  if (error) return { error: `تعذّر حذف الإعلان: ${error.message}` };
+  try {
+    await sql`delete from announcements where id = ${id}`;
+  } catch (error) {
+    return { error: `تعذّر حذف الإعلان: ${dbErrorMessage(error)}` };
+  }
 
   revalidatePath("/announcements");
   revalidatePath("/dashboard/announcements");

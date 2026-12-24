@@ -3,7 +3,7 @@ import { CalendarDays, MapPin } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import type { Announcement } from "@/lib/types";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("ar-LB", {
@@ -13,24 +13,18 @@ function formatDate(value: string) {
 }
 
 export default async function AnnouncementsPage() {
-  const supabase = await createClient();
+  const sql = await db();
   const sinceDate = new Date();
   sinceDate.setDate(sinceDate.getDate() - 7);
   const untilDate = new Date();
   untilDate.setDate(untilDate.getDate() + 7);
-  const { data, error } = await supabase
-    .from("announcements")
-    .select(
-      "id, title, description, speaker, starts_at, location, published, created_by, created_at",
-    )
-    .eq("published", true)
-    .gte("starts_at", sinceDate.toISOString())
-    .lte("starts_at", untilDate.toISOString())
-    .order("starts_at", { ascending: false })
-    .limit(20);
-
-  if (error) throw new Error(`Announcements list failed: ${error.message}`);
-  const announcements = (data as Announcement[]) ?? [];
+  const announcements = await sql<Announcement[]>`
+    select id, title, description, speaker, starts_at, location, published, created_by, created_at
+    from announcements
+    where published = true and starts_at between ${sinceDate} and ${untilDate}
+    order by starts_at desc
+    limit 20
+  `;
 
   return (
     <main className="min-h-screen">

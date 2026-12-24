@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { IbadahCategory } from "@/lib/types";
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
@@ -27,19 +27,17 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
 };
 
 export default async function IbadahPage() {
-  const supabase = await createClient();
-  const [{ data: categories, error: categoriesError }, { data: rulingCounts, error: rulingsError }] =
-    await Promise.all([
-      supabase.from("ibadah_categories").select("*").order("sort_order"),
-      supabase.from("ibadah_rulings").select("category_id").eq("verified", true),
-    ]);
-
-  if (categoriesError) throw new Error(`Ibadah categories fetch failed: ${categoriesError.message}`);
-  if (rulingsError) throw new Error(`Ibadah rulings count fetch failed: ${rulingsError.message}`);
+  const sql = await db();
+  const [categories, rulingCounts] = await Promise.all([
+    sql<IbadahCategory[]>`select * from ibadah_categories order by sort_order`,
+    sql<{ category_id: string; count: number }[]>`
+      select category_id, count(*)::int as count from ibadah_rulings where verified = true group by category_id
+    `,
+  ]);
 
   const counts = new Map<string, number>();
-  for (const row of rulingCounts ?? []) {
-    counts.set(row.category_id, (counts.get(row.category_id) ?? 0) + 1);
+  for (const row of rulingCounts) {
+    counts.set(row.category_id, row.count);
   }
 
   return (

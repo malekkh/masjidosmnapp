@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ExternalLink, MapPin, Share2 } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import type { SocialLink } from "@/lib/types";
 import { FacebookIcon, InstagramIcon, TiktokIcon, WhatsappIcon, YoutubeIcon } from "@/components/icons/SocialIcons";
 import { MOSQUE_LOCATION_NAME, MOSQUE_MAPS_URL } from "@/lib/constants";
@@ -16,13 +16,8 @@ const PLATFORM_META: Record<string, { label: string; handle: string; Icon: (prop
 };
 
 export default async function SocialPage() {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("social_links")
-    .select("*")
-    .order("sort_order", { ascending: true });
-
-  const links = (data as SocialLink[]) ?? [];
+  const sql = await db();
+  const links = await sql<SocialLink[]>`select * from social_links order by sort_order`;
 
   return (
     <main className="min-h-screen">

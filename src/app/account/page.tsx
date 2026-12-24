@@ -4,7 +4,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import SubmitButton from "@/components/SubmitButton";
 import AnswerText from "@/components/AnswerText";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import { getCurrentProfile } from "@/lib/auth";
 import type { Question, QuestionStatus } from "@/lib/types";
 import { signOutVisitor } from "./actions";
@@ -25,14 +25,10 @@ export default async function AccountPage() {
   const profile = await getCurrentProfile();
   if (!profile) redirect("/account/login");
 
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("questions")
-    .select("*")
-    .eq("user_id", profile.id)
-    .order("created_at", { ascending: false });
-
-  const questions = (data as Question[]) ?? [];
+  const sql = await db();
+  const questions = await sql<Question[]>`
+    select * from questions where user_id = ${profile.id} order by created_at desc
+  `;
 
   return (
     <main className="min-h-screen">

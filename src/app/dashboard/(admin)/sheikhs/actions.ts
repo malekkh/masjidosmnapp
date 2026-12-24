@@ -2,8 +2,7 @@
 
 import { randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
-import { getCurrentProfile } from "@/lib/auth";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createUser, EmailTakenError, getProfileWithRole } from "@/lib/auth";
 
 export type CreateSheikhState = {
   error?: string;
@@ -18,8 +17,8 @@ export async function createSheikhAccount(
   _prevState: CreateSheikhState,
   formData: FormData
 ): Promise<CreateSheikhState> {
-  const profile = await getCurrentProfile();
-  if (!profile || profile.role !== "admin") {
+  const profile = await getProfileWithRole("admin");
+  if (!profile) {
     return { error: "غير مصرح لك بتنفيذ هذا الإجراء." };
   }
 
@@ -33,28 +32,19 @@ export async function createSheikhAccount(
   if (providedPassword && providedPassword.length < 6) {
     return { error: "كلمة المرور يجب ألا تقل عن 6 أحرف." };
   }
+  if (Buffer.byteLength(providedPassword, "utf8") > 72) {
+    return { error: "كلمة المرور طويلة جدًا، استخدم كلمة أقصر." };
+  }
 
   const password = providedPassword || generatePassword();
-  const admin = createAdminClient();
 
-  const { data, error } = await admin.auth.admin.createUser({
-    email,
-    password,
-    email_confirm: true,
-    user_metadata: { full_name: fullName },
-  });
-
-  if (error || !data.user) {
-    const message = error?.message.toLowerCase() ?? "";
-    if (message.includes("already") || message.includes("registered")) {
+  try {
+    await createUser({ email, password, fullName, role: "sheikh" });
+  } catch (error) {
+    if (error instanceof EmailTakenError) {
       return { error: "هذا البريد الإلكتروني مسجّل مسبقًا." };
     }
     return { error: "تعذّر إنشاء الحساب، تحقق من صحة البيانات." };
-  }
-
-  const { error: roleError } = await admin.from("profiles").update({ role: "sheikh" }).eq("id", data.user.id);
-  if (roleError) {
-    return { error: "تم إنشاء الحساب لكن تعذّر تعيين صلاحية الشيخ. راجع لوحة Supabase." };
   }
 
   revalidatePath("/dashboard/sheikhs");

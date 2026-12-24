@@ -5,7 +5,8 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import CopyLinkButton from "@/components/CopyLinkButton";
 import AnswerText from "@/components/AnswerText";
-import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
+import { isUuid } from "@/lib/uuid";
 import type { Question } from "@/lib/types";
 
 function formatDate(iso: string) {
@@ -15,11 +16,13 @@ function formatDate(iso: string) {
 export default async function FatwaDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
-  const supabase = await createClient();
-  const { data } = await supabase.from("questions").select("*").eq("id", id).eq("status", "answered").maybeSingle();
+  if (!isUuid(id)) notFound();
 
-  if (!data) notFound();
-  const item = data as Question;
+  const sql = await db();
+  const [item] = await sql<Question[]>`
+    select * from questions where id = ${id} and status = 'answered'
+  `;
+  if (!item) notFound();
 
   return (
     <main className="min-h-screen">
