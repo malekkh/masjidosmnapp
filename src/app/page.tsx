@@ -23,7 +23,6 @@ import { getImportantAnnouncement } from "@/lib/announcements";
 import { getLatestMediaBySection, getMediaSections, getSiteStats } from "@/lib/media";
 
 const services = [
-  { title: "القرآن الكريم", detail: "تلاوة وتدبر بالمصحف", icon: BookOpen, href: "/quran" },
   { title: "أذكار", detail: "حصن المسلم", icon: MoonStar, href: "/adhkar" },
   { title: "أحكام العبادات", detail: "أحكام فقهية موثّقة", icon: HeartHandshake, href: "/ibadah" },
   { title: "اسأل عن دينك", detail: "إجابات من أهل العلم", icon: MessageCircleQuestion, href: "/fatawa" },
@@ -67,7 +66,7 @@ export default async function Home() {
             <HonorificSuffix sizeClassName="text-[0.45em]" />
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-emerald-50/80 md:text-lg">
-            منبرٌ للعلم والذكر في برقايل - عكار. تابعوا المحاضرات والمجالس العلمية وخطب الجمعة، واقرؤوا القرآن، واسألوا عن دينكم.
+            منبرٌ للعلم والذكر في برقايل - عكار. تابعوا المحاضرات والمجالس العلمية وخطب الجمعة، واسألوا عن دينكم.
           </p>
 
           <div className="mx-auto mt-8 flex max-w-2xl flex-wrap items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/10 p-2 shadow-2xl shadow-black/20 backdrop-blur-xl sm:rounded-[28px] sm:p-3">
@@ -108,15 +107,13 @@ export default async function Home() {
 
         {/* Services */}
         <section className="mx-auto max-w-7xl px-5 lg:px-10">
-          <SectionHeading badge="خدمات المسجد" icon={LayoutGrid} title="كل ما تحتاجه في مكان واحد" description="القرآن والأذكار والأحكام والفتاوى وإعلانات المسجد" />
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-5">
-            {services.map(({ title, detail, icon: Icon, href }, index) => (
+          <SectionHeading badge="خدمات المسجد" icon={LayoutGrid} title="كل ما تحتاجه في مكان واحد" description="الأذكار والأحكام والفتاوى وإعلانات المسجد" />
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            {services.map(({ title, detail, icon: Icon, href }) => (
               <Link
                 key={href}
                 href={href}
-                className={`group flex flex-col items-center gap-3 rounded-2xl border border-[var(--line)] bg-white p-5 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${
-                  index === services.length - 1 ? "col-span-2 lg:col-span-1" : ""
-                }`}
+                className="group flex flex-col items-center gap-3 rounded-2xl border border-[var(--line)] bg-white p-5 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
               >
                 <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--tint)] text-[var(--emerald)] transition-colors group-hover:bg-[var(--emerald)] group-hover:text-white">
                   <Icon size={22} />

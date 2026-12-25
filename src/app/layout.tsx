@@ -9,7 +9,7 @@ const alexandria = Alexandria({
 
 export const metadata: Metadata = {
   title: "مسجد عثمان بن عفان رضي الله عنه | برقايل - عكار",
-  description: "المحاضرات والمجالس العلمية والخطب، القرآن الكريم، الأذكار، والفتاوى لمسجد عثمان بن عفان رضي الله عنه في برقايل - عكار.",
+  description: "المحاضرات والمجالس العلمية والخطب، الأذكار، والفتاوى لمسجد عثمان بن عفان رضي الله عنه في برقايل - عكار.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

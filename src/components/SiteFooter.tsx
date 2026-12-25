@@ -1,17 +1,15 @@
-import Image from "next/image";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
-import HonorificSuffix from "@/components/HonorificSuffix";
+import SiteLogo from "@/components/SiteLogo";
 import SocialLinks from "@/components/SocialLinks";
 import { MOSQUE_LOCATION_NAME, MOSQUE_MAPS_URL } from "@/lib/constants";
-import logo from "../../public/logo.jpg";
 
 const footerLinks = [
   { href: "/media", label: "المرئيات" },
-  { href: "/quran", label: "القرآن الكريم" },
   { href: "/ibadah", label: "أحكام العبادات" },
   { href: "/fatawa", label: "الفتاوى" },
   { href: "/announcements", label: "الإعلانات" },
+  { href: "/about", label: "نبذة عن المسجد" },
 ];
 
 export default function SiteFooter() {
@@ -20,15 +18,11 @@ export default function SiteFooter() {
       <div className="h-1.5 w-full bg-[var(--amber)]" />
       <div className="mx-auto max-w-7xl px-5 pb-6 pt-10 lg:px-10">
         <div className="mb-8 flex flex-col items-center gap-5 text-center">
-          <Link href="/" className="relative h-16 w-16 overflow-hidden rounded-2xl ring-2 ring-white/15">
-            <Image src={logo} alt="شعار المسجد" fill sizes="64px" className="object-cover" />
+          <Link href="/" className="rounded-2xl bg-white px-5 py-3">
+            <SiteLogo className="h-auto w-64 max-w-full sm:w-72" />
           </Link>
           <div>
-            <p className="text-lg font-bold">
-              مسجد عثمان بن عفان
-              <HonorificSuffix />
-            </p>
-            <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-emerald-100/70">
+            <p className="mx-auto max-w-xl text-sm leading-relaxed text-emerald-100/70">
               منبرٌ للعلم والذكر، نقرّب إليكم المحاضرات والمجالس العلمية وخطب الجمعة.
             </p>
           </div>
