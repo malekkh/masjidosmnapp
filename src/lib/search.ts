@@ -1,0 +1,94 @@
+import "server-only";
+import { getAdhkarCategories } from "@/lib/adhkar";
+import { NOT_OVER } from "@/lib/announcements";
+import { db } from "@/lib/db";
+import type { Announcement, MediaItem, WeeklyLesson } from "@/lib/types";
+
+/** Results shown per kind of content. */
+export const SEARCH_LIMIT = 30;
+
+// Arabic is typed in several ways: ignore diacritics and tatweel, and treat similar letters as one.
+// The same rules run here (for the query and the adhkar) and in Postgres (for stored text).
+const MARKS = "[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]";
+const LETTERS_FROM = "أإآٱىةؤئ";
+const LETTERS_TO = "اااايهوي";
+
+function normalize(text: string) {
+  return text
+    .toLowerCase()
+    .replace(new RegExp(MARKS, "g"), "")
+    .replace(new RegExp(`[${LETTERS_FROM}]`, "g"), (letter) => LETTERS_TO[LETTERS_FROM.indexOf(letter)]);
+}
+
+/** The words to look for; a result has to contain all of them. Empty when the query is too short. */
+export function searchWords(query: string) {
+  const words = normalize(query.slice(0, 100)).split(/\s+/).filter(Boolean);
+  return words.join("").length >= 2 ? words : [];
+}
+
+type Sql = Awaited<ReturnType<typeof db>>;
+
+/** SQL condition: the given text expression contains every word. */
+function matches(sql: Sql, text: ReturnType<Sql>, words: string[]) {
+  const patterns = words.map((word) => `%${word.replace(/[\\%_]/g, "\\$&")}%`);
+  return sql`translate(regexp_replace(lower(${text}), ${MARKS}, '', 'g'), ${LETTERS_FROM}, ${LETTERS_TO}) like all(${patterns}::text[])`;
+}
+
+/** Published videos, in one section or in all of them. */
+export async function searchMedia(words: string[], sectionId?: string) {
+  const sql = await db();
+  return sql<MediaItem[]>`
+    select * from media_items
+    where published and ${sectionId ? sql`section_id = ${sectionId}` : sql`true`}
+      and ${matches(sql, sql`concat_ws(' ', title, speaker, description)`, words)}
+    order by recorded_at desc nulls last, created_at desc
+    limit ${SEARCH_LIMIT}
+  `;
+}
+
+/** Verified rulings; those with a match in the title come first. */
+export async function searchRulings(words: string[]) {
+  const sql = await db();
+  return sql<{ id: string; title: string; category_slug: string; category_name: string }[]>`
+    select r.id, r.title, c.slug as category_slug, c.name as category_name
+    from ibadah_rulings r join ibadah_categories c on c.id = r.category_id
+    where r.verified and ${matches(sql, sql`concat_ws(' ', r.title, r.definition, r.question, r.answer)`, words)}
+    order by (${matches(sql, sql`r.title`, words)}) desc, c.sort_order, r.sort_order
+    limit ${SEARCH_LIMIT}
+  `;
+}
+
+/** Announcements that are not over yet, including the important one. */
+export async function searchAnnouncements(words: string[]) {
+  const sql = await db();
+  return sql<Pick<Announcement, "id" | "title" | "starts_at">[]>`
+    select a.id, a.title, a.starts_at from announcements a
+    where a.published and ${NOT_OVER(sql)}
+      and ${matches(sql, sql`concat_ws(' ', a.title, a.speaker, a.location, a.description)`, words)}
+    order by a.starts_at
+    limit ${SEARCH_LIMIT}
+  `;
+}
+
+export async function searchLessons(words: string[]) {
+  const sql = await db();
+  return sql<WeeklyLesson[]>`
+    select * from weekly_lessons
+    where published and ${matches(sql, sql`concat_ws(' ', title, speaker, location)`, words)}
+    order by (day_of_week + 1) % 7
+    limit ${SEARCH_LIMIT}
+  `;
+}
+
+/** Adhkar categories with a match in the title or in a single dhikr. They come from an outside service. */
+export async function searchAdhkar(words: string[]) {
+  const contains = (text: string) => {
+    const normalized = normalize(text);
+    return words.every((word) => normalized.includes(word));
+  };
+  const categories = await getAdhkarCategories();
+  return categories
+    .filter((category) => contains(category.title) || category.items.some((item) => contains(item.text)))
+    .slice(0, SEARCH_LIMIT)
+    .map(({ id, title }) => ({ id, title }));
+}

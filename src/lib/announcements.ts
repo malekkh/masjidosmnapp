@@ -6,7 +6,7 @@ import type { Announcement } from "@/lib/types";
 type Sql = Awaited<ReturnType<typeof db>>;
 
 /** Through the end of the event's day in Lebanon; announcements disappear by themselves after that. */
-const notOver = (sql: Sql) => sql`(a.starts_at at time zone 'Asia/Beirut')::date >= (now() at time zone 'Asia/Beirut')::date`;
+export const NOT_OVER = (sql: Sql) => sql`(a.starts_at at time zone 'Asia/Beirut')::date >= (now() at time zone 'Asia/Beirut')::date`;
 
 /** The announcements page: upcoming ones, except the important one, which is only on the homepage. */
 export async function getUpcomingAnnouncements(): Promise<Announcement[]> {
@@ -16,7 +16,7 @@ export async function getUpcomingAnnouncements(): Promise<Announcement[]> {
     select a.*, i.id as image_id, i.width as image_width, i.height as image_height
     from announcements a
     left join announcement_images i on i.announcement_id = a.id
-    where a.published and not a.is_important and ${notOver(sql)}
+    where a.published and not a.is_important and ${NOT_OVER(sql)}
     order by i.id is null, a.starts_at
   `;
 }
@@ -28,7 +28,7 @@ export async function getImportantAnnouncement(): Promise<Announcement | null> {
     select a.*, i.id as image_id, i.width as image_width, i.height as image_height
     from announcements a
     left join announcement_images i on i.announcement_id = a.id
-    where a.published and a.is_important and ${notOver(sql)}
+    where a.published and a.is_important and ${NOT_OVER(sql)}
   `;
   return announcement ?? null;
 }

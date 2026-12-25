@@ -11,11 +11,10 @@ import {
   Scale,
   Sparkles,
 } from "lucide-react";
-import HeroPhoto from "@/components/HeroPhoto";
+import Hero from "@/components/Hero";
 import SectionHeading from "@/components/SectionHeading";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import SiteLogo from "@/components/SiteLogo";
 import AnnouncementCard from "@/components/announcements/AnnouncementCard";
 import { mediaIcon } from "@/components/media/MediaIcon";
 import MediaSectionCards from "@/components/media/MediaSectionCards";
@@ -51,44 +50,7 @@ export default async function Home() {
     <main className="min-h-screen">
       <SiteHeader />
 
-      {/* Hero */}
-      <section className="hero-light overflow-hidden border-b border-[var(--line)]">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 pb-14 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,31rem)] lg:gap-16 lg:px-10 lg:py-16">
-          <div className="text-center">
-            <p className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-4 py-2 text-xs font-medium text-[var(--emerald)] shadow-sm sm:text-sm">
-              <Sparkles size={15} className="text-[var(--amber)]" />
-              السلام عليكم ورحمة الله وبركاته
-            </p>
-            <h1 className="mt-8 lg:mt-10">
-              <SiteLogo preload sizes="(min-width: 1024px) 620px, 92vw" className="mx-auto h-auto w-full max-w-[38rem]" />
-            </h1>
-            <div className="mx-auto mt-8 flex max-w-xs items-center gap-3 text-[var(--amber)]" aria-hidden="true">
-              <span className="h-px flex-1 bg-gradient-to-r from-[var(--amber)] to-transparent" />
-              <span className="h-2 w-2 rotate-45 bg-[var(--amber)]" />
-              <span className="h-px flex-1 bg-gradient-to-l from-[var(--amber)] to-transparent" />
-            </div>
-            <p className="mx-auto mt-6 max-w-xl text-base leading-8 text-[var(--muted)] md:text-lg md:leading-9">
-           بوابتك إلى الدروس العلمية، والخطب المنبرية، وأخبار المسجد.
-            </p>
-            <div className="mx-auto mt-8 flex max-w-xl flex-wrap items-center justify-center gap-3">
-              {sections.map((section) => {
-                const Icon = mediaIcon(section.icon);
-                return (
-                  <Link
-                    key={section.id}
-                    href={`/media/${section.slug}`}
-                    className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-[var(--emerald)] px-5 py-3.5 text-sm font-bold text-white shadow-md shadow-emerald-900/15 transition-colors hover:bg-[var(--emerald-deep)]"
-                  >
-                    <Icon size={17} className="text-[var(--amber)]" />
-                    {section.name}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-          <HeroPhoto />
-        </div>
-      </section>
+      <Hero sections={sections} />
 
       <div className="space-y-16 pb-16 pt-14 md:space-y-20 md:pt-16">
         {/* The one important announcement, with a link to the weekly schedule (always shown) */}

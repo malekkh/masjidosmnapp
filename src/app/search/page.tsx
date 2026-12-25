@@ -1,0 +1,177 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ChevronLeft, SearchX } from "lucide-react";
+import MediaTitleLink from "@/components/media/MediaTitleLink";
+import SearchBar from "@/components/SearchBar";
+import SiteFooter from "@/components/SiteFooter";
+import SiteHeader from "@/components/SiteHeader";
+import Skeleton from "@/components/Skeleton";
+import { formatAnnouncementDate } from "@/lib/format";
+import { getMediaSections } from "@/lib/media";
+import { formatLessonTime, WEEKDAYS } from "@/lib/schedule";
+import {
+  SEARCH_LIMIT,
+  searchAdhkar,
+  searchAnnouncements,
+  searchLessons,
+  searchMedia,
+  searchRulings,
+  searchWords,
+} from "@/lib/search";
+
+export const metadata: Metadata = { title: "البحث | مسجد عثمان بن عفان", robots: { index: false } };
+
+type Props = { searchParams: Promise<{ q?: string | string[]; section?: string | string[] }> };
+
+const first = (value?: string | string[]) => (Array.isArray(value) ? value[0] : value) ?? "";
+
+export default async function SearchPage({ searchParams }: Props) {
+  const params = await searchParams;
+  const query = first(params.q).trim();
+  const section = first(params.section);
+  const words = searchWords(query);
+  const sections = await getMediaSections();
+
+  return (
+    <main className="flex min-h-screen flex-col">
+      <SiteHeader />
+      <div className="mx-auto w-full max-w-4xl flex-1 px-5 pb-16 pt-10">
+        <h1 className="mb-6 text-center text-3xl font-bold text-[var(--emerald-deep)]">البحث في الموقع</h1>
+        {/* Keyed so the fields follow the address when going back and forward. */}
+        <SearchBar key={`${query}|${section}`} sections={sections} defaultQuery={query} defaultSection={section} />
+
+        {words.length === 0 ? (
+          <p className="mt-10 text-center text-sm text-[var(--muted)]">اكتب كلمة من حرفين على الأقل للبحث في المرئيات والأحكام والأذكار والإعلانات.</p>
+        ) : (
+          <Suspense key={`${query}|${section}`} fallback={<ResultsSkeleton />}>
+            <Results query={query} words={words} section={section} />
+          </Suspense>
+        )}
+      </div>
+      <SiteFooter />
+    </main>
+  );
+}
+
+async function Results({ query, words, section }: { query: string; words: string[]; section: string }) {
+  const sections = await getMediaSections();
+  const mediaSection = sections.find(({ slug }) => section === `media.${slug}`);
+  const known = mediaSection || ["rulings", "adhkar", "announcements"].includes(section);
+  const wants = (kind: string) => !known || section === kind;
+
+  const [media, rulings, announcements, lessons] = await Promise.all([
+    !known || mediaSection ? searchMedia(words, mediaSection?.id) : [],
+    wants("rulings") ? searchRulings(words) : [],
+    wants("announcements") ? searchAnnouncements(words) : [],
+    wants("announcements") ? searchLessons(words) : [],
+  ]);
+  const found = media.length + rulings.length + announcements.length + lessons.length > 0;
+
+  return (
+    <div className="mt-10 space-y-10">
+      {lessons.length > 0 && (
+        <Group title="الدروس الأسبوعية" count={lessons.length}>
+          {lessons.map((lesson) => (
+            <Row
+              key={lesson.id}
+              href="/announcements"
+              title={lesson.title}
+              detail={`${WEEKDAYS.find((day) => day.value === lesson.day_of_week)?.label} - ${formatLessonTime(lesson)}`}
+            />
+          ))}
+        </Group>
+      )}
+      {announcements.length > 0 && (
+        <Group title="الإعلانات" count={announcements.length}>
+          {announcements.map((item) => (
+            <Row key={item.id} href={`/announcements/${item.id}`} title={item.title} detail={formatAnnouncementDate(item.starts_at)} />
+          ))}
+        </Group>
+      )}
+      {media.length > 0 && (
+        <Group title="المرئيات" count={media.length}>
+          {media.map((item) => {
+            const itemSection = sections.find(({ id }) => id === item.section_id);
+            return itemSection && <MediaTitleLink key={item.id} item={item} section={itemSection} detailed />;
+          })}
+        </Group>
+      )}
+      {rulings.length > 0 && (
+        <Group title="أحكام العبادات" count={rulings.length}>
+          {rulings.map((ruling) => (
+            <Row key={ruling.id} href={`/ibadah/${ruling.category_slug}/${ruling.id}`} title={ruling.title} detail={ruling.category_name} />
+          ))}
+        </Group>
+      )}
+      {wants("adhkar") ? (
+        // Separate: adhkar come from an outside service that can be slow, so the rest shows first.
+        <Suspense fallback={<Skeleton className="h-20" />}>
+          <AdhkarResults query={query} words={words} foundOthers={found} />
+        </Suspense>
+      ) : (
+        !found && <NoResults query={query} />
+      )}
+    </div>
+  );
+}
+
+async function AdhkarResults({ query, words, foundOthers }: { query: string; words: string[]; foundOthers: boolean }) {
+  const categories = await searchAdhkar(words);
+  if (categories.length === 0) return foundOthers ? null : <NoResults query={query} />;
+  return (
+    <Group title="الأذكار" count={categories.length}>
+      {categories.map((category) => (
+        <Row key={category.id} href={`/adhkar/${category.id}`} title={category.title} />
+      ))}
+    </Group>
+  );
+}
+
+function Group({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
+  return (
+    <section>
+      <h2 className="mb-4 flex items-center gap-3 text-xl font-bold text-[var(--emerald-deep)]">
+        {title}
+        <span className="rounded-full bg-[var(--tint)] px-3 py-1 text-xs text-[var(--emerald)]">
+          {count === SEARCH_LIMIT ? `أول ${count.toLocaleString("ar-LB")} نتيجة` : count.toLocaleString("ar-LB")}
+        </span>
+      </h2>
+      <div className="space-y-3">{children}</div>
+    </section>
+  );
+}
+
+function Row({ href, title, detail }: { href: string; title: string; detail?: string }) {
+  return (
+    <Link
+      href={href}
+      className="group flex items-center gap-4 rounded-2xl border border-[var(--line)] bg-white p-4 shadow-sm transition-shadow hover:shadow-md"
+    >
+      <span className="min-w-0 flex-1">
+        <strong className="block break-words text-sm leading-7 text-[var(--emerald-deep)] group-hover:text-[var(--emerald)] sm:text-base">{title}</strong>
+        {detail && <small className="text-xs text-[var(--muted)]">{detail}</small>}
+      </span>
+      <ChevronLeft size={18} className="shrink-0 text-[var(--muted)]" />
+    </Link>
+  );
+}
+
+function NoResults({ query }: { query: string }) {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-[var(--line)] px-6 py-14 text-center">
+      <SearchX size={34} className="text-[var(--emerald)] opacity-60" />
+      <p className="break-words text-sm text-[var(--muted)]">لا توجد نتائج لـ «{query}». جرّب كلمة أخرى أو اختر «كل الأقسام».</p>
+    </div>
+  );
+}
+
+function ResultsSkeleton() {
+  return (
+    <div className="mt-10 space-y-3">
+      <Skeleton className="h-20" />
+      <Skeleton className="h-20" />
+      <Skeleton className="h-20" />
+    </div>
+  );
+}
