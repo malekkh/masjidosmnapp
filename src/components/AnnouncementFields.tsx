@@ -52,6 +52,15 @@ export default function AnnouncementFields({ announcement }: { announcement?: An
       <label className="flex items-center gap-2 text-sm font-bold text-[var(--emerald-deep)] sm:col-span-2">
         <input type="checkbox" name="published" defaultChecked={announcement?.published ?? true} /> نشر الإعلان للعامة
       </label>
+      <label className="flex items-start gap-2 text-sm font-bold text-[var(--emerald-deep)] sm:col-span-2">
+        <input type="checkbox" name="important" defaultChecked={announcement?.is_important ?? false} className="mt-1" />
+        <span>
+          إعلان مهم
+          <span className="block font-normal text-[var(--muted)]">
+            يظهر في الصفحة الرئيسية بدلًا من صفحة الإعلانات، ويحل محل الإعلان المهم الحالي إن وُجد.
+          </span>
+        </span>
+      </label>
     </div>
   );
 }

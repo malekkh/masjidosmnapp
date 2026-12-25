@@ -14,7 +14,7 @@ import type { Announcement } from "@/lib/types";
 
 const initialState: AnnouncementActionState = {};
 
-export default function AnnouncementItemForm({ announcement }: { announcement: Announcement }) {
+export default function AnnouncementItemForm({ announcement, isOver }: { announcement: Announcement; isOver: boolean }) {
   const { state: updateState, pending: updatePending, formProps: updateFormProps } = useActionForm(updateAnnouncement, initialState);
   const [deleteState, deleteFormAction] = useActionState(deleteAnnouncement, initialState);
 
@@ -25,6 +25,10 @@ export default function AnnouncementItemForm({ announcement }: { announcement: A
           <span className={`text-xs font-bold ${announcement.published ? "text-[var(--emerald)]" : "text-[var(--muted)]"}`}>
             {announcement.published ? "منشور" : "مسودة"}
           </span>
+          {announcement.is_important && (
+            <span className="mr-2 rounded-full bg-[var(--amber)] px-3 py-1 text-xs font-bold text-[var(--emerald-deep)]">إعلان مهم</span>
+          )}
+          {isOver && <span className="mr-2 text-xs font-bold text-red-600">انتهى موعده ولم يعد ظاهرًا</span>}
           <h2 className="mt-1 text-xl font-black text-[var(--emerald-deep)]">{announcement.title}</h2>
         </div>
         <form action={deleteFormAction}>
@@ -38,7 +42,7 @@ export default function AnnouncementItemForm({ announcement }: { announcement: A
 
       <form {...updateFormProps}>
         <input type="hidden" name="id" value={announcement.id} />
-        <AnnouncementFields key={updateState.savedAt ?? 0} announcement={announcement} />
+        <AnnouncementFields key={`${updateState.savedAt ?? 0}-${announcement.is_important}`} announcement={announcement} />
         {updateState.error && <p className="mt-4 text-sm font-bold text-red-600">{updateState.error}</p>}
         {updateState.success && <p className="mt-4 text-sm font-bold text-[var(--emerald)]">تم تحديث الإعلان بنجاح.</p>}
         <SubmitButton

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { CalendarDays } from "lucide-react";
 import { getCurrentProfile } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { toDateTimeInput } from "@/lib/format";
 import type { Announcement } from "@/lib/types";
 import CreateAnnouncementForm from "@/components/CreateAnnouncementForm";
 import AnnouncementItemForm from "@/components/AnnouncementItemForm";
@@ -25,6 +26,8 @@ export default async function AdminAnnouncementsPage() {
     order by a.starts_at desc
   `;
 
+  const today = toDateTimeInput(new Date().toISOString()).slice(0, 10);
+
   return (
     <div className="mx-auto max-w-5xl">
       <div className="flex items-center gap-3">
@@ -46,6 +49,7 @@ export default async function AdminAnnouncementsPage() {
           <AnnouncementItemForm
             key={announcement.id}
             announcement={announcement}
+            isOver={toDateTimeInput(announcement.starts_at).slice(0, 10) < today}
           />
         ))}
       </div>

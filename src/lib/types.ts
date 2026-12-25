@@ -38,12 +38,31 @@ export type Announcement = {
   starts_at: string;
   location: string | null;
   published: boolean;
+  /** Shown on the homepage as "إعلان مهم"; at most one announcement has it. */
+  is_important: boolean;
   created_by: string;
   created_at: string;
   /** Poster, joined from announcement_images; null when there is none. */
   image_id: string | null;
   image_width: number | null;
   image_height: number | null;
+};
+
+export type Prayer = "fajr" | "dhuhr" | "asr" | "maghrib" | "isha";
+
+/** A lesson that repeats every week. Exactly one of after_prayer and start_time is set. */
+export type WeeklyLesson = {
+  id: string;
+  title: string;
+  speaker: string | null;
+  location: string | null;
+  /** 0 = Sunday */
+  day_of_week: number;
+  after_prayer: Prayer | null;
+  /** Lebanon wall-clock time, "18:30:00" */
+  start_time: string | null;
+  published: boolean;
+  created_at: string;
 };
 
 export type IbadahCategory = {

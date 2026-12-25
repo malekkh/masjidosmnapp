@@ -17,8 +17,9 @@ policies used to enforce now live in the code.
 | Only answered questions are public | `fatawa/[id]/page.tsx`, `api/fatawa/answers/route.ts` (`status = 'answered'`) |
 | Visitors see only their own questions | `account/page.tsx` (`user_id = profile.id`) |
 | Admins and sheikhs moderate questions | `dashboard/(admin)/questions/actions.ts`, `questions/page.tsx` |
-| Only admins manage announcements and sheikh accounts | `dashboard/(admin)/announcements/*`, `sheikhs/*` |
-| Public announcements are published; lists show upcoming ones and the last 7 days | `lib/announcements.ts` |
+| Only admins manage announcements, the weekly schedule and sheikh accounts | `dashboard/(admin)/announcements/*`, `schedule/*`, `sheikhs/*` |
+| Public announcements are published and hidden after their event day (Lebanon time); the important one is only on the homepage | `lib/announcements.ts` |
+| Hidden weekly lessons are only visible to admins | `lib/weekly-lessons.ts` |
 | Posters of unpublished announcements are only visible to admins | `api/announcement-images/[id]/route.ts` |
 | Only verified rulings are public | `ibadah/**/page.tsx` (`verified = true`) |
 

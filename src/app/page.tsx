@@ -16,10 +16,10 @@ import HonorificSuffix from "@/components/HonorificSuffix";
 import SectionHeading from "@/components/SectionHeading";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import AnnouncementList from "@/components/announcements/AnnouncementList";
+import AnnouncementCard from "@/components/announcements/AnnouncementCard";
 import { mediaIcon } from "@/components/media/MediaIcon";
 import MediaSectionCards from "@/components/media/MediaSectionCards";
-import { getCurrentAnnouncements } from "@/lib/announcements";
+import { getImportantAnnouncement } from "@/lib/announcements";
 import { getLatestMediaBySection, getMediaSections, getSiteStats } from "@/lib/media";
 
 const services = [
@@ -33,8 +33,8 @@ const services = [
 const LATEST_PER_SECTION = 10;
 
 export default async function Home() {
-  const [announcements, sections, latest, stats] = await Promise.all([
-    getCurrentAnnouncements(3),
+  const [important, sections, latest, stats] = await Promise.all([
+    getImportantAnnouncement(),
     getMediaSections(),
     getLatestMediaBySection(LATEST_PER_SECTION),
     getSiteStats(),
@@ -89,13 +89,22 @@ export default async function Home() {
       </section>
 
       <div className="space-y-16 pb-16 pt-14 md:space-y-20 md:pt-16">
-        {/* Announcements: hidden when there is nothing current */}
-        {announcements.length > 0 && (
-          <section className="mx-auto max-w-7xl px-5 lg:px-10">
-            <SectionHeading badge="آخر المستجدات" icon={Megaphone} title="جدول مواعيد الدروس والمحاضرات الأسبوعية في المسجد" description="الدروس والدورات والفعاليات القادمة" href="/announcements" />
-            <AnnouncementList announcements={announcements} />
-          </section>
-        )}
+        {/* The one important announcement, with a link to the weekly schedule (always shown) */}
+        <section className="mx-auto max-w-7xl px-5 lg:px-10">
+          {important ? (
+            <>
+              <SectionHeading badge="آخر المستجدات" icon={Megaphone} title="إعلان مهم" href="/announcements" hrefLabel="الجدول الأسبوعي للدروس" />
+              <AnnouncementCard announcement={important} featured />
+            </>
+          ) : (
+            <Link
+              href="/announcements"
+              className="mx-auto flex w-fit items-center gap-3 rounded-2xl border-2 border-[var(--amber)] bg-white px-6 py-4 font-bold text-[var(--emerald-deep)] shadow-sm transition-shadow hover:shadow-md"
+            >
+              <CalendarDays size={22} className="text-[var(--emerald)]" /> الجدول الأسبوعي للدروس <ArrowLeft size={17} />
+            </Link>
+          )}
+        </section>
 
         {/* Services */}
         <section className="mx-auto max-w-7xl px-5 lg:px-10">

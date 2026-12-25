@@ -17,6 +17,7 @@ function readAnnouncement(formData: FormData) {
   const location = String(formData.get("location") ?? "").trim() || null;
   const startsAt = String(formData.get("startsAt") ?? "");
   const published = formData.get("published") === "on";
+  const important = formData.get("important") === "on";
   const date = parseDateTimeInput(startsAt);
 
   if (!title || !date) return null;
@@ -27,7 +28,16 @@ function readAnnouncement(formData: FormData) {
     location,
     starts_at: date.toISOString(),
     published,
+    is_important: important,
   };
+}
+
+/** Marking a draft would take the current important ad off the homepage and show nothing instead. */
+const IMPORTANT_DRAFT = "الإعلان المهم يجب أن يكون منشورًا. انشر الإعلان أو ألغِ تمييزه كإعلان مهم.";
+
+/** Only one announcement can be important: unmark the current one before marking another. */
+async function clearImportant(tx: TransactionSql) {
+  await tx`update announcements set is_important = false where is_important`;
 }
 
 /** The uploaded poster, or null when no file was chosen. */
@@ -68,12 +78,14 @@ export async function createAnnouncement(
 
   const announcement = readAnnouncement(formData);
   if (!announcement) return { error: "يرجى إدخال العنوان والتاريخ بشكل صحيح." };
+  if (announcement.is_important && !announcement.published) return { error: IMPORTANT_DRAFT };
 
   const image = await readImage(formData);
   if (image && "error" in image) return image;
 
   try {
     await sql.begin(async (tx) => {
+      if (announcement.is_important) await clearImportant(tx);
       const [{ id }] = await tx<{ id: string }[]>`
         insert into announcements ${tx({ ...announcement, created_by: profile.id })} returning id
       `;
@@ -97,12 +109,16 @@ export async function updateAnnouncement(
   const announcement = readAnnouncement(formData);
   const id = String(formData.get("id") ?? "");
   if (!announcement || !isUuid(id)) return { error: "بيانات الإعلان غير مكتملة." };
+  if (announcement.is_important && !announcement.published) return { error: IMPORTANT_DRAFT };
 
   const image = await readImage(formData);
   if (image && "error" in image) return image;
 
   try {
     const found = await sql.begin(async (tx) => {
+      const [existing] = await tx`select id from announcements where id = ${id}`;
+      if (!existing) return false;
+      if (announcement.is_important) await clearImportant(tx);
       const updated = await tx`update announcements set ${tx(announcement)} where id = ${id} returning id`;
       if (updated.length === 0) return false;
       if (image) await saveImage(tx, id, image);

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { CalendarDays, ClipboardList, LogOut, PlayCircle, ShieldCheck, UserRoundPlus } from "lucide-react";
+import { CalendarClock, CalendarDays, ClipboardList, LogOut, PlayCircle, ShieldCheck, UserRoundPlus } from "lucide-react";
 import { getCurrentProfile } from "@/lib/auth";
 import { signOut } from "@/app/dashboard/actions";
 import SubmitButton from "@/components/SubmitButton";
@@ -10,10 +10,11 @@ const navItems = [
   { href: "/dashboard/questions", label: "الأسئلة والفتاوى", icon: ClipboardList },
   { href: "/dashboard/media", label: "المرئيات", icon: PlayCircle },
   { href: "/dashboard/announcements", label: "إعلانات المسجد", icon: CalendarDays },
+  { href: "/dashboard/schedule", label: "الجدول الأسبوعي", icon: CalendarClock },
   { href: "/dashboard/sheikhs", label: "حسابات المشايخ", icon: UserRoundPlus },
 ];
 
-const ADMIN_ONLY_PAGES = new Set(["/dashboard/sheikhs", "/dashboard/announcements", "/dashboard/media"]);
+const ADMIN_ONLY_PAGES = new Set(["/dashboard/sheikhs", "/dashboard/announcements", "/dashboard/schedule", "/dashboard/media"]);
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const profile = await getCurrentProfile();

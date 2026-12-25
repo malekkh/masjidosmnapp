@@ -8,8 +8,8 @@
 //
 // Use Supabase's *session* connection string (port 5432), not the transaction pooler (6543).
 // --replace empties the imported tables first (needed for the final re-import before switching over).
-// Content that only exists on the new server (media sections, videos and announcement
-// posters) is kept, including who added it.
+// Content that only exists on the new server (media sections, videos, the weekly schedule,
+// announcement posters and the important mark) is kept, including who added it.
 import postgres from "postgres";
 
 const sourceUrl = process.env.SOURCE_DATABASE_URL;
@@ -69,6 +69,7 @@ try {
       await tx`create temp table media_owner on commit drop as select id, created_by from media_items where created_by is not null`;
       // Deleting announcements also deletes their posters; put them back below.
       await tx`create temp table kept_images on commit drop as select * from announcement_images`;
+      await tx`create temp table kept_important on commit drop as select id from announcements where is_important`;
       for (const table of [...ALL_TARGET_TABLES].reverse()) await tx`delete from ${tx(table)}`;
     } else {
       for (const table of ALL_TARGET_TABLES) {
@@ -93,6 +94,7 @@ try {
         insert into announcement_images
         select * from kept_images k where exists (select 1 from announcements a where a.id = k.announcement_id)
       `;
+      await tx`update announcements set is_important = true where id in (select id from kept_important)`;
     }
   });
 
