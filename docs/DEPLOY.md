@@ -100,12 +100,12 @@ docker compose run --rm \
 The script prints how many rows it copied. Accounts keep their passwords, so everyone,
 including the admin, signs in as before.
 
-Before switching over, test: sign in to the dashboard, answer a question, add an
-announcement, and sign in as a visitor.
+Before switching over, test: sign in to the dashboard, and add an announcement
+and a weekly lesson.
 
 ## 5. Switch over
 
-1. Tell admins and sheikhs not to change anything for about 15 minutes.
+1. Tell admins not to change anything for about 15 minutes.
 2. Re-run the import from step 4 with `--replace` added at the end
    (`... app node scripts/import-from-supabase.mjs --replace`).
    It replaces the test data with the latest from Supabase.

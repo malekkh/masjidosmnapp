@@ -1,35 +1,38 @@
-import { CheckCircle2, ClipboardList } from "lucide-react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { CalendarClock, CalendarDays, PlayCircle } from "lucide-react";
 import { getProfileWithRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 
 export default async function DashboardOverviewPage() {
-  if (!(await getProfileWithRole("admin", "sheikh"))) redirect("/dashboard/login");
+  if (!(await getProfileWithRole("admin"))) redirect("/dashboard/login");
 
   const sql = await db();
-  const [{ pendingCount, answeredCount }] = await sql<{ pendingCount: number; answeredCount: number }[]>`
+  const [counts] = await sql<{ media: number; announcements: number; lessons: number }[]>`
     select
-      count(*) filter (where status = 'pending')::int as "pendingCount",
-      count(*) filter (where status = 'answered')::int as "answeredCount"
-    from questions
+      (select count(*)::int from media_items) as media,
+      (select count(*)::int from announcements) as announcements,
+      (select count(*)::int from weekly_lessons) as lessons
   `;
+  const tiles = [
+    { href: "/dashboard/media", label: "المرئيات", count: counts.media, icon: PlayCircle },
+    { href: "/dashboard/announcements", label: "إعلانات المسجد", count: counts.announcements, icon: CalendarDays },
+    { href: "/dashboard/schedule", label: "الدروس الأسبوعية", count: counts.lessons, icon: CalendarClock },
+  ];
 
   return (
     <div className="mx-auto max-w-7xl">
       <p className="text-sm font-bold text-[var(--emerald)]">لوحة التحكم</p>
       <h1 className="mt-2 text-3xl font-black text-[var(--emerald-deep)]">مرحبًا بك في إدارة المسجد</h1>
 
-      <div className="mt-10 grid gap-5 sm:grid-cols-2">
-        <div className="rounded-2xl bg-white p-6">
-          <ClipboardList className="text-[var(--emerald)]" />
-          <p className="mt-6 text-sm text-[var(--muted)]">أسئلة قيد المراجعة</p>
-          <strong className="text-3xl text-[var(--emerald-deep)]">{pendingCount ?? 0}</strong>
-        </div>
-        <div className="rounded-2xl bg-white p-6">
-          <CheckCircle2 className="text-[var(--emerald)]" />
-          <p className="mt-6 text-sm text-[var(--muted)]">إجابات منشورة</p>
-          <strong className="text-3xl text-[var(--emerald-deep)]">{answeredCount ?? 0}</strong>
-        </div>
+      <div className="mt-10 grid gap-5 sm:grid-cols-3">
+        {tiles.map(({ href, label, count, icon: Icon }) => (
+          <Link key={href} href={href} className="rounded-2xl bg-white p-6 transition-shadow hover:shadow-md">
+            <Icon className="text-[var(--emerald)]" />
+            <p className="mt-6 text-sm text-[var(--muted)]">{label}</p>
+            <strong className="text-3xl text-[var(--emerald-deep)]">{count.toLocaleString("ar-LB")}</strong>
+          </Link>
+        ))}
       </div>
     </div>
   );

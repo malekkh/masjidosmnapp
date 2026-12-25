@@ -23,7 +23,6 @@ if (!sourceUrl || !targetUrl) {
 // Target table -> columns, in foreign-key order. Column names match the Supabase tables.
 const TABLES = {
   profiles: ["id", "full_name", "role", "avatar_url", "created_at"],
-  questions: ["id", "user_id", "question", "category", "is_anonymous", "status", "answer", "answered_by", "answered_at", "created_at"],
   announcements: ["id", "title", "description", "speaker", "starts_at", "location", "published", "created_by", "created_at"],
   social_links: ["id", "platform", "url", "sort_order", "created_at"],
   ibadah_categories: ["id", "slug", "name", "icon", "sort_order", "created_at"],
@@ -54,13 +53,9 @@ try {
     data[table] = await source`select ${source(columns)} from public.${source(table)}`;
   }
 
-  // Profiles of skipped auth users (no email) can't be kept; unlink their questions instead.
+  // Profiles of skipped auth users (no email) can't be kept.
   const skippedProfiles = data.profiles.filter((profile) => !userIds.has(profile.id));
   data.profiles = data.profiles.filter((profile) => userIds.has(profile.id));
-  for (const question of data.questions) {
-    if (question.user_id && !userIds.has(question.user_id)) question.user_id = null;
-    if (question.answered_by && !userIds.has(question.answered_by)) question.answered_by = null;
-  }
 
   await target.begin(async (tx) => {
     if (replace) {

@@ -14,10 +14,7 @@ policies used to enforce now live in the code.
 
 | Rule | Where |
 |---|---|
-| Only answered questions are public | `fatawa/[id]/page.tsx`, `api/fatawa/answers/route.ts` (`status = 'answered'`) |
-| Visitors see only their own questions | `account/page.tsx` (`user_id = profile.id`) |
-| Admins and sheikhs moderate questions | `dashboard/(admin)/questions/actions.ts`, `questions/page.tsx` |
-| Only admins manage announcements, the weekly schedule and sheikh accounts | `dashboard/(admin)/announcements/*`, `schedule/*`, `sheikhs/*` |
+| Only admins can use the dashboard (media, announcements, weekly schedule) | `dashboard/(admin)/layout.tsx`, and again in every page and action under it |
 | Public announcements are published and hidden after their event day (Lebanon time); the important one is only on the homepage | `lib/announcements.ts` |
 | Hidden weekly lessons are only visible to admins | `lib/weekly-lessons.ts` |
 | Posters of unpublished announcements are only visible to admins | `api/announcement-images/[id]/route.ts` |
@@ -32,6 +29,15 @@ policies used to enforce now live in the code.
   `sessions` holds the active logins (hashed tokens).
 - **Making someone an admin:**
   `update profiles set role = 'admin' where id = (select id from users where email = 'name@example.com');`
+- **Creating a new account:** the site has no sign-up, so add it here and then make it an admin with the line above:
+  ```sql
+  with u as (
+    insert into users (email, password_hash)
+    values ('name@example.com', crypt('PASSWORD', gen_salt('bf', 12))) returning id
+  )
+  insert into profiles (id, full_name) select id, 'Full name' from u;
+  ```
+- Imported sheikh and visitor accounts are kept, but they can't open the dashboard.
 - **Signing everyone out** (for example, after a suspected leak): `truncate sessions;`
 
 ## Local development

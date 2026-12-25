@@ -7,7 +7,6 @@ import {
   HeartHandshake,
   LayoutGrid,
   Megaphone,
-  MessageCircleQuestion,
   MoonStar,
   Scale,
   Sparkles,
@@ -26,7 +25,6 @@ import { getLatestMediaBySection, getMediaSections, getSiteStats } from "@/lib/m
 const services = [
   { title: "أذكار", detail: "حصن المسلم", icon: MoonStar, href: "/adhkar" },
   { title: "أحكام العبادات", detail: "أحكام فقهية موثّقة", icon: HeartHandshake, href: "/ibadah" },
-  { title: "اسأل عن دينك", detail: "إجابات من أهل العلم", icon: MessageCircleQuestion, href: "/fatawa" },
   { title: "إعلانات المسجد", detail: "الدروس والفعاليات", icon: CalendarDays, href: "/announcements" },
 ] as const;
 
@@ -46,7 +44,6 @@ export default async function Home() {
       value: stats.sectionCounts[section.slug] ?? 0,
       icon: mediaIcon(section.icon),
     })),
-    { label: "فتوى منشورة", value: stats.fatawa, icon: MessageCircleQuestion },
     { label: "حكمًا فقهيًا موثّقًا", value: stats.rulings, icon: Scale },
   ];
 
@@ -113,13 +110,15 @@ export default async function Home() {
 
         {/* Services */}
         <section className="mx-auto max-w-7xl px-5 lg:px-10">
-          <SectionHeading badge="خدمات المسجد" icon={LayoutGrid} title="كل ما تحتاجه في مكان واحد" description="الأذكار والأحكام والفتاوى وإعلانات المسجد" />
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-            {services.map(({ title, detail, icon: Icon, href }) => (
+          <SectionHeading badge="خدمات المسجد" icon={LayoutGrid} title="كل ما تحتاجه في مكان واحد" description="الأذكار والأحكام وإعلانات المسجد" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
+            {services.map(({ title, detail, icon: Icon, href }, index) => (
               <Link
                 key={href}
                 href={href}
-                className="group flex flex-col items-center gap-3 rounded-2xl border border-[var(--line)] bg-white p-5 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                className={`group flex flex-col items-center gap-3 rounded-2xl border border-[var(--line)] bg-white p-5 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${
+                  index === services.length - 1 ? "col-span-2 sm:col-span-1" : ""
+                }`}
               >
                 <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--tint)] text-[var(--emerald)] transition-colors group-hover:bg-[var(--emerald)] group-hover:text-white">
                   <Icon size={22} />
@@ -143,12 +142,12 @@ export default async function Home() {
         {/* By the numbers */}
         <section className="mx-auto max-w-7xl px-5 lg:px-10">
           <SectionHeading badge="بالأرقام" icon={Sparkles} title="عطاء المسجد العلمي" description="ما نُشر حتى اليوم على منصة المسجد" />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {statTiles.map(({ label, value, icon: Icon }, index) => (
               <div
                 key={label}
                 className={`rounded-2xl border border-[var(--line)] bg-white p-5 text-center shadow-sm transition-shadow hover:shadow-md sm:p-6 ${
-                  index === statTiles.length - 1 && statTiles.length % 2 === 1 ? "col-span-2 sm:col-span-1" : ""
+                  index === statTiles.length - 1 && statTiles.length % 2 === 1 ? "col-span-2 lg:col-span-1" : ""
                 }`}
               >
                 <Icon className="mx-auto mb-3 text-[var(--amber)]" size={26} />
@@ -156,22 +155,6 @@ export default async function Home() {
                 <div className="mt-1 text-xs font-medium text-[var(--muted)] sm:text-sm">{label}</div>
               </div>
             ))}
-          </div>
-        </section>
-
-        {/* Call to action */}
-        <section className="mx-auto max-w-7xl px-5 lg:px-10">
-          <div className="hero-pattern flex flex-col items-center gap-5 overflow-hidden rounded-3xl px-6 py-12 text-center text-white sm:px-12">
-            <h2 className="text-2xl font-bold sm:text-3xl">عندك سؤال في أمور دينك؟</h2>
-            <p className="max-w-xl text-sm leading-7 text-emerald-50/80 sm:text-base">
-              أرسل سؤالك، ويجيب عنه مشايخ المسجد، وتُنشر الإجابات ليستفيد منها الجميع.
-            </p>
-            <Link
-              href="/fatawa"
-              className="flex items-center gap-2 rounded-xl bg-[var(--amber)] px-6 py-3 text-sm font-bold text-[var(--emerald-deep)] shadow-lg transition-transform hover:-translate-y-0.5"
-            >
-              اطرح سؤالك <ArrowLeft size={17} />
-            </Link>
           </div>
         </section>
       </div>

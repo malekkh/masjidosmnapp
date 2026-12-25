@@ -14,7 +14,7 @@ export default function NavLinks({ links }: { links: NavLink[] }) {
   const pathname = usePathname();
 
   return (
-    <nav className="hidden items-center gap-1 xl:flex">
+    <nav className="hidden items-center gap-1 lg:flex">
       {links.map((link) => {
         const active = isActive(pathname, link.href);
         return (

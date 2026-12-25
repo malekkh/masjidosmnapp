@@ -3,7 +3,6 @@ import { createHash, randomBytes } from "crypto";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
-import { PostgresError } from "postgres";
 import { sql } from "@/lib/db";
 import type { Profile, UserRole } from "@/lib/types";
 
@@ -16,10 +15,9 @@ export const SESSION_COOKIE = "session"; // also read in proxy.ts
 // the cookie itself lives long so it never expires before its session does.
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const COOKIE_MAX_AGE_SECONDS = 400 * 24 * 60 * 60; // browsers cap cookies at 400 days
-const BCRYPT_COST = 12;
 
 // Compared against when the email is unknown, so response time doesn't reveal which emails exist.
-// (A fixed bcrypt hash of a random string at the same cost; it never matches a real password.)
+// (A fixed bcrypt hash of a random string at cost 12, like the stored ones; it never matches a real password.)
 const DUMMY_HASH = "$2b$12$aV1tAyvOYHJIa8LcxO.QX.0TC/65JZLWJ02IgkYAgbNt1PXgIVuD2";
 
 const sessionCookieOptions = {
@@ -36,38 +34,6 @@ function hashToken(token: string) {
 
 export function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
-}
-
-export class EmailTakenError extends Error {}
-
-/** Creates a user and their profile in one transaction. */
-export async function createUser(input: {
-  email: string;
-  password: string;
-  fullName: string;
-  role?: UserRole;
-}): Promise<string> {
-  const email = normalizeEmail(input.email);
-  // bcrypt ignores bytes past 72; refuse rather than silently truncate (Arabic letters are 2 bytes).
-  if (Buffer.byteLength(input.password, "utf8") > 72) throw new Error("password longer than 72 bytes");
-  const passwordHash = await bcrypt.hash(input.password, BCRYPT_COST);
-
-  try {
-    return await sql.begin(async (tx) => {
-      const [user] = await tx<{ id: string }[]>`
-        insert into users (email, password_hash) values (${email}, ${passwordHash}) returning id
-      `;
-      await tx`
-        insert into profiles (id, full_name, role)
-        values (${user.id}, ${input.fullName}, ${input.role ?? "visitor"})
-      `;
-      return user.id;
-    });
-  } catch (error) {
-    // 23505 = unique_violation on users.email
-    if (error instanceof PostgresError && error.code === "23505") throw new EmailTakenError();
-    throw error;
-  }
 }
 
 /** Returns the user id if the email and password match, otherwise null. */

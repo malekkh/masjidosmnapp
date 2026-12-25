@@ -20,7 +20,7 @@ export default function MobileMenu({ links }: { links: NavLink[] }) {
   }, [open]);
 
   return (
-    <div className="xl:hidden">
+    <div className="shrink-0 lg:hidden">
       <button
         type="button"
         aria-label={open ? "إغلاق القائمة" : "فتح القائمة"}

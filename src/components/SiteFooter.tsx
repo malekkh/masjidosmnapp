@@ -7,7 +7,6 @@ import { MOSQUE_LOCATION_NAME, MOSQUE_MAPS_URL } from "@/lib/constants";
 const footerLinks = [
   { href: "/media", label: "المرئيات" },
   { href: "/ibadah", label: "أحكام العبادات" },
-  { href: "/fatawa", label: "الفتاوى" },
   { href: "/announcements", label: "الإعلانات" },
   { href: "/about", label: "نبذة عن المسجد" },
 ];
