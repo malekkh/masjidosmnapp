@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import type { MediaItem, MediaSection } from "@/lib/types";
 import CreateMediaForm from "@/components/media/admin/CreateMediaForm";
 import MediaItemForm from "@/components/media/admin/MediaItemForm";
+import { CreateSectionForm, EditSectionForm } from "@/components/media/admin/MediaSectionForms";
 
 export default async function AdminMediaPage({ searchParams }: { searchParams: Promise<{ section?: string }> }) {
   if (!(await getProfileWithRole("admin"))) {
@@ -46,7 +47,11 @@ export default async function AdminMediaPage({ searchParams }: { searchParams: P
         ارفع الفيديو على قناة المسجد في يوتيوب، ثم الصق رابطه هنا. يُعرض الفيديو في الموقع عبر مشغّل يوتيوب المدمج.
       </p>
 
-      <CreateMediaForm key={active?.id} sections={sections} defaultSectionId={active?.id} />
+      {active && <CreateMediaForm key={active.id} sections={sections} defaultSectionId={active.id} />}
+
+      <div className="mt-4">
+        <CreateSectionForm />
+      </div>
 
       <div className="mt-10 flex flex-wrap gap-2">
         {sections.map((section) => (
@@ -63,6 +68,7 @@ export default async function AdminMediaPage({ searchParams }: { searchParams: P
       </div>
 
       <div className="mt-6 space-y-3 pb-12">
+        {active && <EditSectionForm key={active.id} section={active} itemCount={countBySection.get(active.id) ?? 0} />}
         {items.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-[var(--line)] p-8 text-center text-sm text-[var(--muted)]">
             لا توجد مواد في هذا القسم بعد.
