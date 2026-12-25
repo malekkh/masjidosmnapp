@@ -1,11 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { TransactionSql } from "postgres";
+import { processAnnouncementImage, type ProcessedImage } from "@/lib/announcement-image";
 import { getProfileWithRole } from "@/lib/auth";
 import { sql } from "@/lib/db";
+import { parseDateTimeInput } from "@/lib/format";
 import { isUuid } from "@/lib/uuid";
 
-export type AnnouncementActionState = { error?: string; success?: boolean };
+export type AnnouncementActionState = { error?: string; success?: boolean; savedAt?: number };
 
 function readAnnouncement(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
@@ -14,9 +17,9 @@ function readAnnouncement(formData: FormData) {
   const location = String(formData.get("location") ?? "").trim() || null;
   const startsAt = String(formData.get("startsAt") ?? "");
   const published = formData.get("published") === "on";
-  const date = new Date(startsAt);
+  const date = parseDateTimeInput(startsAt);
 
-  if (!title || Number.isNaN(date.getTime())) return null;
+  if (!title || !date) return null;
   return {
     title,
     description,
@@ -25,6 +28,27 @@ function readAnnouncement(formData: FormData) {
     starts_at: date.toISOString(),
     published,
   };
+}
+
+/** The uploaded poster, or null when no file was chosen. */
+async function readImage(formData: FormData) {
+  const file = formData.get("image");
+  return file instanceof File && file.size > 0 ? processAnnouncementImage(file) : null;
+}
+
+/** Saves the poster under a new id, replacing the announcement's current one. */
+async function saveImage(tx: TransactionSql, announcementId: string, image: ProcessedImage) {
+  await tx`delete from announcement_images where announcement_id = ${announcementId}`;
+  await tx`
+    insert into announcement_images (announcement_id, data, width, height)
+    values (${announcementId}, ${image.data}, ${image.width}, ${image.height})
+  `;
+}
+
+function revalidateAnnouncements() {
+  revalidatePath("/");
+  revalidatePath("/announcements", "layout");
+  revalidatePath("/dashboard/announcements");
 }
 
 function requireAdmin() {
@@ -45,15 +69,22 @@ export async function createAnnouncement(
   const announcement = readAnnouncement(formData);
   if (!announcement) return { error: "يرجى إدخال العنوان والتاريخ بشكل صحيح." };
 
+  const image = await readImage(formData);
+  if (image && "error" in image) return image;
+
   try {
-    await sql`insert into announcements ${sql({ ...announcement, created_by: profile.id })}`;
+    await sql.begin(async (tx) => {
+      const [{ id }] = await tx<{ id: string }[]>`
+        insert into announcements ${tx({ ...announcement, created_by: profile.id })} returning id
+      `;
+      if (image) await saveImage(tx, id, image);
+    });
   } catch (error) {
     return { error: `تعذّر حفظ الإعلان: ${dbErrorMessage(error)}` };
   }
 
-  revalidatePath("/announcements");
-  revalidatePath("/dashboard/announcements");
-  return { success: true };
+  revalidateAnnouncements();
+  return { success: true, savedAt: Date.now() };
 }
 
 export async function updateAnnouncement(
@@ -67,16 +98,24 @@ export async function updateAnnouncement(
   const id = String(formData.get("id") ?? "");
   if (!announcement || !isUuid(id)) return { error: "بيانات الإعلان غير مكتملة." };
 
+  const image = await readImage(formData);
+  if (image && "error" in image) return image;
+
   try {
-    const updated = await sql`update announcements set ${sql(announcement)} where id = ${id} returning id`;
-    if (updated.length === 0) return { error: "تعذّر تحديث الإعلان: الإعلان غير موجود." };
+    const found = await sql.begin(async (tx) => {
+      const updated = await tx`update announcements set ${tx(announcement)} where id = ${id} returning id`;
+      if (updated.length === 0) return false;
+      if (image) await saveImage(tx, id, image);
+      else if (formData.get("removeImage") === "on") await tx`delete from announcement_images where announcement_id = ${id}`;
+      return true;
+    });
+    if (!found) return { error: "تعذّر تحديث الإعلان: الإعلان غير موجود." };
   } catch (error) {
     return { error: `تعذّر تحديث الإعلان: ${dbErrorMessage(error)}` };
   }
 
-  revalidatePath("/announcements");
-  revalidatePath("/dashboard/announcements");
-  return { success: true };
+  revalidateAnnouncements();
+  return { success: true, savedAt: Date.now() };
 }
 
 export async function deleteAnnouncement(
@@ -95,7 +134,6 @@ export async function deleteAnnouncement(
     return { error: `تعذّر حذف الإعلان: ${dbErrorMessage(error)}` };
   }
 
-  revalidatePath("/announcements");
-  revalidatePath("/dashboard/announcements");
-  return { success: true };
+  revalidateAnnouncements();
+  return { success: true, savedAt: Date.now() };
 }

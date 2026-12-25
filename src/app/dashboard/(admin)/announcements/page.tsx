@@ -19,7 +19,10 @@ export default async function AdminAnnouncementsPage() {
 
   const sql = await db();
   const announcements = await sql<Announcement[]>`
-    select * from announcements order by starts_at desc
+    select a.*, i.id as image_id, i.width as image_width, i.height as image_height
+    from announcements a
+    left join announcement_images i on i.announcement_id = a.id
+    order by a.starts_at desc
   `;
 
   return (

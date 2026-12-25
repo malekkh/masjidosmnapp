@@ -8,13 +8,14 @@ import {
   type AnnouncementActionState,
 } from "@/app/dashboard/(admin)/announcements/actions";
 import SubmitButton from "@/components/SubmitButton";
+import { useActionForm } from "@/components/useActionForm";
 import AnnouncementFields from "@/components/AnnouncementFields";
 import type { Announcement } from "@/lib/types";
 
 const initialState: AnnouncementActionState = {};
 
 export default function AnnouncementItemForm({ announcement }: { announcement: Announcement }) {
-  const [updateState, updateFormAction] = useActionState(updateAnnouncement, initialState);
+  const { state: updateState, pending: updatePending, formProps: updateFormProps } = useActionForm(updateAnnouncement, initialState);
   const [deleteState, deleteFormAction] = useActionState(deleteAnnouncement, initialState);
 
   return (
@@ -35,12 +36,13 @@ export default function AnnouncementItemForm({ announcement }: { announcement: A
       </div>
       {deleteState.error && <p className="mb-4 text-sm font-bold text-red-600">{deleteState.error}</p>}
 
-      <form action={updateFormAction}>
+      <form {...updateFormProps}>
         <input type="hidden" name="id" value={announcement.id} />
-        <AnnouncementFields announcement={announcement} />
+        <AnnouncementFields key={updateState.savedAt ?? 0} announcement={announcement} />
         {updateState.error && <p className="mt-4 text-sm font-bold text-red-600">{updateState.error}</p>}
         {updateState.success && <p className="mt-4 text-sm font-bold text-[var(--emerald)]">تم تحديث الإعلان بنجاح.</p>}
         <SubmitButton
+          pending={updatePending}
           pendingText="جارٍ التحديث..."
           className="mt-5 rounded-xl border border-[var(--emerald)] px-5 py-3 text-sm font-bold text-[var(--emerald)] disabled:opacity-60"
         >

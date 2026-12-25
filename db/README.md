@@ -18,7 +18,8 @@ policies used to enforce now live in the code.
 | Visitors see only their own questions | `account/page.tsx` (`user_id = profile.id`) |
 | Admins and sheikhs moderate questions | `dashboard/(admin)/questions/actions.ts`, `questions/page.tsx` |
 | Only admins manage announcements and sheikh accounts | `dashboard/(admin)/announcements/*`, `sheikhs/*` |
-| Public announcements are published and within ±7 days | `announcements/page.tsx` |
+| Public announcements are published; lists show upcoming ones and the last 7 days | `lib/announcements.ts` |
+| Posters of unpublished announcements are only visible to admins | `api/announcement-images/[id]/route.ts` |
 | Only verified rulings are public | `ibadah/**/page.tsx` (`verified = true`) |
 
 **Any new query or action must apply the same kind of check**, using

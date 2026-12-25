@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "db:migrate": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/migrate.mjs",
-    "db:import": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/import-from-supabase.mjs"
+    "db:import": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/import-from-supabase.mjs",
+    "db:sample": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/sample-media.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -17,7 +18,8 @@
     "postgres": "^4.3.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.4"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

@@ -40,6 +40,10 @@ export type Announcement = {
   published: boolean;
   created_by: string;
   created_at: string;
+  /** Poster, joined from announcement_images; null when there is none. */
+  image_id: string | null;
+  image_width: number | null;
+  image_height: number | null;
 };
 
 export type IbadahCategory = {
