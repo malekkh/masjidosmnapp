@@ -1,6 +1,6 @@
 import SiteHeader from "@/components/SiteHeader";
 import Skeleton from "@/components/Skeleton";
-import { MediaGridSkeleton } from "@/components/media/MediaGridSkeleton";
+import { MediaCardsSkeleton } from "@/components/media/MediaCardsSkeleton";
 
 export default function Loading() {
   return (
@@ -16,7 +16,7 @@ export default function Loading() {
       </section>
       <div className="mx-auto max-w-7xl space-y-6 px-5 py-14 lg:px-10">
         <Skeleton className="mx-auto h-8 w-64" />
-        <MediaGridSkeleton />
+        <MediaCardsSkeleton />
       </div>
     </main>
   );

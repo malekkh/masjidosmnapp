@@ -5,7 +5,7 @@ import type { MediaItem, MediaSection } from "@/lib/types";
 
 // Public queries only ever return published items; the dashboard has its own queries.
 
-export const MEDIA_PAGE_SIZE = 12;
+export const MEDIA_PAGE_SIZE = 30;
 
 export async function getMediaSections(): Promise<MediaSection[]> {
   const sql = await db();

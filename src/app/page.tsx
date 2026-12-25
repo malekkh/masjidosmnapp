@@ -16,7 +16,7 @@ import SectionHeading from "@/components/SectionHeading";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { mediaIcon } from "@/components/media/MediaIcon";
-import MediaSectionBlock from "@/components/media/MediaSectionBlock";
+import MediaSectionCards from "@/components/media/MediaSectionCards";
 import { getLatestMediaBySection, getMediaSections, getSiteStats } from "@/lib/media";
 
 const services = [
@@ -27,7 +27,7 @@ const services = [
   { title: "إعلانات المسجد", detail: "الدروس والفعاليات", icon: CalendarDays, href: "/announcements" },
 ] as const;
 
-const LATEST_PER_SECTION = 4;
+const LATEST_PER_SECTION = 10;
 
 export default async function Home() {
   const [sections, latest, stats] = await Promise.all([
@@ -110,14 +110,11 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* Media sections, alternating background */}
-        {sections.map((section, index) => (
-          <section key={section.id} className={index % 2 === 1 ? "border-y border-[var(--line)] bg-white py-14 md:py-16" : ""}>
-            <div className="mx-auto max-w-7xl px-5 lg:px-10">
-              <MediaSectionBlock section={section} items={latest.get(section.id) ?? []} />
-            </div>
-          </section>
-        ))}
+        {/* Media sections: titles grouped by section */}
+        <section className="mx-auto max-w-7xl px-5 lg:px-10">
+          <SectionHeading badge="المكتبة العلمية" icon={BookOpen} title="الأقسام العلمية" description="تصفح المواد العلمية حسب التصنيف" href="/media" />
+          <MediaSectionCards sections={sections} latest={latest} counts={stats.sectionCounts} />
+        </section>
 
         {/* By the numbers */}
         <section className="mx-auto max-w-7xl px-5 lg:px-10">

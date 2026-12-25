@@ -5,8 +5,8 @@ import { ChevronLeft, ChevronRight, PlayCircle } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import MediaCard from "@/components/media/MediaCard";
 import { mediaIcon } from "@/components/media/MediaIcon";
+import MediaTitleLink from "@/components/media/MediaTitleLink";
 import { getMediaSection, getSectionMedia } from "@/lib/media";
 
 type Props = {
@@ -52,9 +52,9 @@ export default async function MediaSectionPage({ params, searchParams }: Props) 
             <p className="text-sm text-[var(--muted)]">سيتم نشر {section.name} قريبًا بإذن الله.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
             {items.map((item) => (
-              <MediaCard key={item.id} item={item} sectionSlug={section.slug} />
+              <MediaTitleLink key={item.id} item={item} section={section} detailed />
             ))}
           </div>
         )}

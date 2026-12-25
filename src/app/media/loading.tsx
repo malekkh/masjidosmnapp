@@ -1,6 +1,6 @@
 import SiteHeader from "@/components/SiteHeader";
 import Skeleton from "@/components/Skeleton";
-import { MediaGridSkeleton } from "@/components/media/MediaGridSkeleton";
+import { MediaCardsSkeleton } from "@/components/media/MediaCardsSkeleton";
 
 export default function Loading() {
   return (
@@ -12,7 +12,7 @@ export default function Loading() {
           <Skeleton className="h-9 w-64" />
           <Skeleton className="h-4 w-80 max-w-full" />
         </div>
-        <MediaGridSkeleton count={8} />
+        <MediaCardsSkeleton />
       </div>
     </main>
   );

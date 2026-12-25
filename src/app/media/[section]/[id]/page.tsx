@@ -5,7 +5,7 @@ import { CalendarDays, Clock, ExternalLink, UserRound } from "lucide-react";
 import CopyLinkButton from "@/components/CopyLinkButton";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import MediaCard from "@/components/media/MediaCard";
+import MediaTitleLink from "@/components/media/MediaTitleLink";
 import YouTubePlayer from "@/components/media/YouTubePlayer";
 import { formatArabicDate } from "@/lib/format";
 import { getMediaItem, getMediaSection, getRelatedMedia } from "@/lib/media";
@@ -104,7 +104,7 @@ export default async function MediaWatchPage({ params }: Props) {
               <h2 className="mb-3 text-lg font-bold text-[var(--emerald-deep)]">المزيد من {section.name}</h2>
               <div className="space-y-1 rounded-2xl border border-[var(--line)] bg-white p-2">
                 {related.map((other) => (
-                  <MediaCard key={other.id} item={other} sectionSlug={section.slug} compact />
+                  <MediaTitleLink key={other.id} item={other} section={section} />
                 ))}
               </div>
               <Link

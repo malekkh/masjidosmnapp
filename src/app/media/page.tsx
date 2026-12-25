@@ -3,8 +3,8 @@ import { PlayCircle } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import MediaSectionBlock from "@/components/media/MediaSectionBlock";
-import { getLatestMediaBySection, getMediaSections } from "@/lib/media";
+import MediaSectionCards from "@/components/media/MediaSectionCards";
+import { getLatestMediaBySection, getMediaSections, getSiteStats } from "@/lib/media";
 
 export const metadata: Metadata = {
   title: "المرئيات | مسجد عثمان بن عفان",
@@ -12,12 +12,16 @@ export const metadata: Metadata = {
 };
 
 export default async function MediaPage() {
-  const [sections, latest] = await Promise.all([getMediaSections(), getLatestMediaBySection(8)]);
+  const [sections, latest, stats] = await Promise.all([
+    getMediaSections(),
+    getLatestMediaBySection(10),
+    getSiteStats(),
+  ]);
 
   return (
     <main className="min-h-screen">
       <SiteHeader />
-      <div className="mx-auto max-w-7xl px-5 pt-12 lg:px-10">
+      <div className="mx-auto max-w-7xl px-5 pb-16 pt-12 lg:px-10">
         <SectionHeading
           as="h1"
           badge="المرئيات"
@@ -25,15 +29,7 @@ export default async function MediaPage() {
           title="مرئيات المسجد"
           description="شاهدوا المحاضرات والمجالس العلمية والخطب المنبرية مباشرةً من الموقع"
         />
-      </div>
-      <div className="space-y-16 pb-16 pt-4">
-        {sections.map((section, index) => (
-          <section key={section.id} className={index % 2 === 1 ? "border-y border-[var(--line)] bg-white py-14" : ""}>
-            <div className="mx-auto max-w-7xl px-5 lg:px-10">
-              <MediaSectionBlock section={section} items={latest.get(section.id) ?? []} />
-            </div>
-          </section>
-        ))}
+        <MediaSectionCards sections={sections} latest={latest} counts={stats.sectionCounts} />
       </div>
       <SiteFooter />
     </main>
