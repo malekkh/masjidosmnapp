@@ -12,6 +12,7 @@ import { getMediaSections } from "@/lib/media";
 import { formatLessonTime, WEEKDAYS } from "@/lib/schedule";
 import {
   SEARCH_LIMIT,
+  searchAbout,
   searchAdhkar,
   searchAnnouncements,
   searchLessons,
@@ -39,12 +40,12 @@ export default async function SearchPage({ searchParams }: Props) {
       <div className="mx-auto w-full max-w-4xl flex-1 px-5 pb-16 pt-10">
         <h1 className="mb-6 text-center text-3xl font-bold text-[var(--emerald-deep)]">البحث في الموقع</h1>
         {/* Keyed so the fields follow the address when going back and forward. */}
-        <SearchBar key={`${query}|${section}`} sections={sections} defaultQuery={query} defaultSection={section} />
+        <SearchBar key={`bar|${query}|${section}`} sections={sections} defaultQuery={query} defaultSection={section} />
 
         {words.length === 0 ? (
-          <p className="mt-10 text-center text-sm text-[var(--muted)]">اكتب كلمة من حرفين على الأقل للبحث في المرئيات والأحكام والأذكار والإعلانات.</p>
+          <p className="mt-10 text-center text-sm text-[var(--muted)]">اكتب كلمة من حرفين على الأقل للبحث في المرئيات والأحكام والأذكار والإعلانات ونبذة المسجد.</p>
         ) : (
-          <Suspense key={`${query}|${section}`} fallback={<ResultsSkeleton />}>
+          <Suspense key={`results|${query}|${section}`} fallback={<ResultsSkeleton />}>
             <Results query={query} words={words} section={section} />
           </Suspense>
         )}
@@ -57,7 +58,7 @@ export default async function SearchPage({ searchParams }: Props) {
 async function Results({ query, words, section }: { query: string; words: string[]; section: string }) {
   const sections = await getMediaSections();
   const mediaSection = sections.find(({ slug }) => section === `media.${slug}`);
-  const known = mediaSection || ["rulings", "adhkar", "announcements"].includes(section);
+  const known = mediaSection || ["rulings", "adhkar", "announcements", "about"].includes(section);
   const wants = (kind: string) => !known || section === kind;
 
   const [media, rulings, announcements, lessons] = await Promise.all([
@@ -66,7 +67,8 @@ async function Results({ query, words, section }: { query: string; words: string
     wants("announcements") ? searchAnnouncements(words) : [],
     wants("announcements") ? searchLessons(words) : [],
   ]);
-  const found = media.length + rulings.length + announcements.length + lessons.length > 0;
+  const about = wants("about") ? searchAbout(words) : null;
+  const found = Boolean(about) || media.length + rulings.length + announcements.length + lessons.length > 0;
 
   return (
     <div className="mt-10 space-y-10">
@@ -102,6 +104,11 @@ async function Results({ query, words, section }: { query: string; words: string
           {rulings.map((ruling) => (
             <Row key={ruling.id} href={`/ibadah/${ruling.category_slug}/${ruling.id}`} title={ruling.title} detail={ruling.category_name} />
           ))}
+        </Group>
+      )}
+      {about && (
+        <Group title="نبذة عن المسجد" count={1}>
+          <Row href="/about" title="نبذة عن المسجد" detail={about} />
         </Group>
       )}
       {wants("adhkar") ? (
@@ -150,7 +157,7 @@ function Row({ href, title, detail }: { href: string; title: string; detail?: st
     >
       <span className="min-w-0 flex-1">
         <strong className="block break-words text-sm leading-7 text-[var(--emerald-deep)] group-hover:text-[var(--emerald)] sm:text-base">{title}</strong>
-        {detail && <small className="text-xs text-[var(--muted)]">{detail}</small>}
+        {detail && <small className="line-clamp-2 text-xs leading-6 text-[var(--muted)]">{detail}</small>}
       </span>
       <ChevronLeft size={18} className="shrink-0 text-[var(--muted)]" />
     </Link>

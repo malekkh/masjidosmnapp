@@ -1,4 +1,5 @@
 import "server-only";
+import { ABOUT_CLOSING, ABOUT_PARAGRAPHS } from "@/lib/about";
 import { getAdhkarCategories } from "@/lib/adhkar";
 import { NOT_OVER } from "@/lib/announcements";
 import { db } from "@/lib/db";
@@ -24,6 +25,17 @@ function normalize(text: string) {
 export function searchWords(query: string) {
   const words = normalize(query.slice(0, 100)).split(/\s+/).filter(Boolean);
   return words.join("").length >= 2 ? words : [];
+}
+
+function contains(text: string, words: string[]) {
+  const normalized = normalize(text);
+  return words.every((word) => normalized.includes(word));
+}
+
+/** The first paragraph of the about page with a match (the opening one if the page title matches), or null. */
+export function searchAbout(words: string[]) {
+  if (contains("نبذة عن المسجد", words)) return ABOUT_PARAGRAPHS[0];
+  return [...ABOUT_PARAGRAPHS, ABOUT_CLOSING].find((text) => contains(text, words)) ?? null;
 }
 
 type Sql = Awaited<ReturnType<typeof db>>;
@@ -82,13 +94,9 @@ export async function searchLessons(words: string[]) {
 
 /** Adhkar categories with a match in the title or in a single dhikr. They come from an outside service. */
 export async function searchAdhkar(words: string[]) {
-  const contains = (text: string) => {
-    const normalized = normalize(text);
-    return words.every((word) => normalized.includes(word));
-  };
   const categories = await getAdhkarCategories();
   return categories
-    .filter((category) => contains(category.title) || category.items.some((item) => contains(item.text)))
+    .filter((category) => contains(category.title, words) || category.items.some((item) => contains(item.text, words)))
     .slice(0, SEARCH_LIMIT)
     .map(({ id, title }) => ({ id, title }));
 }
