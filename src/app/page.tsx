@@ -12,10 +12,11 @@ import {
   Scale,
   Sparkles,
 } from "lucide-react";
-import HonorificSuffix from "@/components/HonorificSuffix";
+import HeroPhoto from "@/components/HeroPhoto";
 import SectionHeading from "@/components/SectionHeading";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
+import SiteLogo from "@/components/SiteLogo";
 import AnnouncementCard from "@/components/announcements/AnnouncementCard";
 import { mediaIcon } from "@/components/media/MediaIcon";
 import MediaSectionCards from "@/components/media/MediaSectionCards";
@@ -54,36 +55,41 @@ export default async function Home() {
       <SiteHeader />
 
       {/* Hero */}
-      <section className="hero-pattern relative flex min-h-[420px] items-center overflow-hidden text-white sm:min-h-[480px] md:min-h-[540px]">
-        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-black/15" />
-        <div className="relative mx-auto w-full max-w-4xl px-5 py-16 text-center md:py-24">
-          <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-medium text-emerald-50 backdrop-blur sm:text-sm">
-            <Sparkles size={15} className="text-[var(--amber)]" />
-            السلام عليكم ورحمة الله وبركاته
-          </p>
-          <h1 className="text-4xl font-bold leading-[1.3] sm:text-5xl md:text-6xl">
-            مسجد عثمان بن عفان
-            <HonorificSuffix sizeClassName="text-[0.45em]" />
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-emerald-50/80 md:text-lg">
-            منبرٌ للعلم والذكر في برقايل - عكار. تابعوا المحاضرات والمجالس العلمية وخطب الجمعة، واسألوا عن دينكم.
-          </p>
-
-          <div className="mx-auto mt-8 flex max-w-2xl flex-wrap items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/10 p-2 shadow-2xl shadow-black/20 backdrop-blur-xl sm:rounded-[28px] sm:p-3">
-            {sections.map((section) => {
-              const Icon = mediaIcon(section.icon);
-              return (
-                <Link
-                  key={section.id}
-                  href={`/media/${section.slug}`}
-                  className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white/10 px-4 py-3 text-sm font-medium transition-colors hover:bg-white hover:text-[var(--emerald-deep)] sm:rounded-2xl"
-                >
-                  <Icon size={17} />
-                  {section.name}
-                </Link>
-              );
-            })}
+      <section className="hero-light overflow-hidden border-b border-[var(--line)]">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 pb-14 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,31rem)] lg:gap-16 lg:px-10 lg:py-16">
+          <div className="text-center">
+            <p className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-4 py-2 text-xs font-medium text-[var(--emerald)] shadow-sm sm:text-sm">
+              <Sparkles size={15} className="text-[var(--amber)]" />
+              السلام عليكم ورحمة الله وبركاته
+            </p>
+            <h1 className="mt-8 lg:mt-10">
+              <SiteLogo preload sizes="(min-width: 1024px) 620px, 92vw" className="mx-auto h-auto w-full max-w-[38rem]" />
+            </h1>
+            <div className="mx-auto mt-8 flex max-w-xs items-center gap-3 text-[var(--amber)]" aria-hidden="true">
+              <span className="h-px flex-1 bg-gradient-to-r from-[var(--amber)] to-transparent" />
+              <span className="h-2 w-2 rotate-45 bg-[var(--amber)]" />
+              <span className="h-px flex-1 bg-gradient-to-l from-[var(--amber)] to-transparent" />
+            </div>
+            <p className="mx-auto mt-6 max-w-xl text-base leading-8 text-[var(--muted)] md:text-lg md:leading-9">
+           بوابتك إلى الدروس العلمية، والخطب المنبرية، وأخبار المسجد.
+            </p>
+            <div className="mx-auto mt-8 flex max-w-xl flex-wrap items-center justify-center gap-3">
+              {sections.map((section) => {
+                const Icon = mediaIcon(section.icon);
+                return (
+                  <Link
+                    key={section.id}
+                    href={`/media/${section.slug}`}
+                    className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-[var(--emerald)] px-5 py-3.5 text-sm font-bold text-white shadow-md shadow-emerald-900/15 transition-colors hover:bg-[var(--emerald-deep)]"
+                  >
+                    <Icon size={17} className="text-[var(--amber)]" />
+                    {section.name}
+                  </Link>
+                );
+              })}
+            </div>
           </div>
+          <HeroPhoto />
         </div>
       </section>
 

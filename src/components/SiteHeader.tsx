@@ -20,7 +20,7 @@ export default function SiteHeader() {
     <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-white shadow-sm">
       <div className="relative mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5 lg:px-10">
         <Link href="/" className="min-w-0 shrink">
-          <SiteLogo priority className="h-auto max-h-16 w-auto max-w-full" />
+          <SiteLogo preload className="h-auto max-h-16 w-auto max-w-full" />
         </Link>
 
         <NavLinks links={navLinks} />
