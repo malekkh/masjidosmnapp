@@ -92,7 +92,7 @@ export default async function Home() {
         {/* Announcements: hidden when there is nothing current */}
         {announcements.length > 0 && (
           <section className="mx-auto max-w-7xl px-5 lg:px-10">
-            <SectionHeading badge="آخر المستجدات" icon={Megaphone} title="إعلانات المسجد" description="الدروس والدورات والفعاليات القادمة" href="/announcements" />
+            <SectionHeading badge="آخر المستجدات" icon={Megaphone} title="جدول مواعيد الدروس والمحاضرات الأسبوعية في المسجد" description="الدروس والدورات والفعاليات القادمة" href="/announcements" />
             <AnnouncementList announcements={announcements} />
           </section>
         )}
@@ -124,7 +124,7 @@ export default async function Home() {
 
         {/* Media sections: titles grouped by section */}
         <section className="mx-auto max-w-7xl px-5 lg:px-10">
-          <SectionHeading badge="المكتبة العلمية" icon={BookOpen} title="الأقسام العلمية" description="تصفح المواد العلمية حسب التصنيف" href="/media" />
+          <SectionHeading badge="المكتبة العلمية" icon={BookOpen} title="مسارات الدعوة والعلم" description="تصفّح تصنيفات المحتوى" href="/media" />
           <MediaSectionCards sections={sections} latest={latest} counts={stats.sectionCounts} />
         </section>
 
