@@ -50,7 +50,7 @@ export default async function MediaWatchPage({ params }: Props) {
           <Link href={`/media/${section.slug}`}>{section.name}</Link>
         </nav>
 
-        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
           <article>
             <YouTubePlayer videoId={item.youtube_id} title={item.title} />
 
@@ -100,7 +100,7 @@ export default async function MediaWatchPage({ params }: Props) {
           </article>
 
           {related.length > 0 && (
-            <aside>
+            <aside className="min-w-0">
               <h2 className="mb-3 text-lg font-bold text-[var(--emerald-deep)]">المزيد من {section.name}</h2>
               <div className="space-y-1 rounded-2xl border border-[var(--line)] bg-white p-2">
                 {related.map((other) => (
