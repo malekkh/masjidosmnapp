@@ -2,7 +2,6 @@ import Link from "next/link";
 import {
   ArrowLeft,
   BookOpen,
-  BookOpenText,
   CalendarDays,
   ChevronLeft,
   CircleDotDashed,
@@ -29,8 +28,7 @@ import { getLatestMediaBySection, getMediaSections, getSiteStats } from "@/lib/m
 
 const services = [
   { title: "أذكار", detail: "حصن المسلم", icon: MoonStar, href: "/adhkar" },
-  { title: "أذكار من القرآن", detail: "أدعية القرآن الكريم", icon: BookOpenText, href: "/dhikr/quran" },
-  { title: "أذكار من السنة", detail: "أدعية نبوية موثّقة", icon: HandHeart, href: "/dhikr/sunnah" },
+  { title: "أدعية من القرآن والسنة", detail: "أدعية مأثورة", icon: HandHeart, href: "/dhikr/duas" },
   { title: "الرقية الشرعية", detail: "من الكتاب والسنة", icon: ShieldCheck, href: "/dhikr/ruqyah" },
   { title: "أحكام العبادات", detail: "أحكام فقهية موثّقة", icon: HeartHandshake, href: "/ibadah" },
   { title: "إعلانات المسجد", detail: "الدروس والفعاليات", icon: CalendarDays, href: "/announcements" },
@@ -85,20 +83,20 @@ export default async function Home() {
         {/* Services */}
         <section className="mx-auto max-w-7xl px-5 lg:px-10">
           <SectionHeading badge="خدمات المسجد" icon={LayoutGrid} title="كل ما تحتاجه في مكان واحد" description="الأذكار والرقية والأحكام والإعلانات، والسبحة واتجاه القبلة" />
-          {/* 9 cards: 2 a row on phones (the last one full width), 3 a row from tablets; side-by-side layout on large screens. */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
+          {/* 2 cards a row on phones and tablets (an odd last one spans the row), 4 on large screens. */}
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {services.map(({ title, detail, icon: Icon, href }, index) => (
               <Link
                 key={href}
                 href={href}
-                className={`group flex flex-col items-center gap-3 rounded-2xl border border-[var(--line)] bg-white p-5 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md lg:flex-row lg:gap-4 lg:text-right ${
-                  index === services.length - 1 && services.length % 2 === 1 ? "col-span-2 sm:col-span-1" : ""
+                className={`group flex flex-col items-center gap-3 rounded-2xl border border-[var(--line)] bg-white p-5 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${
+                  index === services.length - 1 && services.length % 2 === 1 ? "col-span-2 lg:col-span-1" : ""
                 }`}
               >
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--tint)] text-[var(--emerald)] transition-colors group-hover:bg-[var(--emerald)] group-hover:text-white">
                   <Icon size={22} />
                 </span>
-                <span className="lg:flex-1">
+                <span>
                   <strong className="block text-sm font-bold text-[var(--emerald-deep)] sm:text-base">{title}</strong>
                   <small className="mt-1 block text-xs text-[var(--muted)]">{detail}</small>
                 </span>

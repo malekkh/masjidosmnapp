@@ -109,7 +109,7 @@ async function Results({ query, words, section }: { query: string; words: string
         </Group>
       )}
       {dhikr.length > 0 && (
-        <Group title="الأذكار والرقية" count={dhikr.length}>
+        <Group title="الأدعية والرقية" count={dhikr.length}>
           {dhikr.map((item) => (
             <Row
               key={item.id}

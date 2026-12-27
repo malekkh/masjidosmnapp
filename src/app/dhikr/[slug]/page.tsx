@@ -8,7 +8,7 @@ import SiteHeader from "@/components/SiteHeader";
 import { getDhikrCollection, type DhikrItem } from "@/lib/dhikr";
 import { amiriQuran } from "@/lib/fonts";
 
-const ICONS: Record<string, LucideIcon> = { quran: BookOpenText, sunnah: HandHeart, ruqyah: ShieldCheck };
+const ICONS: Record<string, LucideIcon> = { duas: HandHeart, ruqyah: ShieldCheck };
 
 type Props = { params: Promise<{ slug: string }> };
 
