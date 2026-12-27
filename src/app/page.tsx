@@ -30,11 +30,20 @@ const services = [
   { title: "أدعية من القرآن والسنة", detail: "أدعية مأثورة", icon: HandHeart, href: "/dhikr/duas" },
   { title: "الرقية الشرعية", detail: "من الكتاب والسنة", icon: ShieldCheck, href: "/dhikr/ruqyah" },
   { title: "أحكام العبادات", detail: "أحكام فقهية موثّقة", icon: HeartHandshake, href: "/ibadah" },
-  { title: "الدروس الأسبوعية", detail: "جدول الدروس والمحاضرات", icon: CalendarDays, href: "/announcements" },
+  { title: "الدروس الأسبوعية", detail: "جدول الدروس والمحاضرات", icon: CalendarDays, href: "/announcements", wide: true },
   { title: "سبحة", detail: "عدّاد التسبيح", icon: CircleDotDashed, href: "/tasbih" },
   { title: "قبلة", detail: "اتجاه الكعبة", icon: Compass, href: "/qibla" },
-  { title: "نبذة", detail: "تعرّف على المسجد", icon: Landmark, href: "/about" },
+  { title: "نبذة", detail: "تعرّف على المسجد", icon: Landmark, href: "/about", gold: true },
 ] as const;
+
+/** Grid classes for each card: below lg (2 a row) the "wide" card comes first across the full row,
+ * and an odd last card of the rest spans the row too; on large screens all sit 4 a row in order. */
+const narrowCount = services.filter((service) => !("wide" in service)).length;
+const lastNarrow = services.findLastIndex((service) => !("wide" in service));
+function serviceSpan(service: (typeof services)[number], index: number) {
+  if ("wide" in service) return "order-first col-span-2 lg:order-none lg:col-span-1";
+  return index === lastNarrow && narrowCount % 2 === 1 ? "col-span-2 lg:col-span-1" : "";
+}
 
 const LATEST_PER_SECTION = 10;
 
@@ -73,26 +82,45 @@ export default async function Home() {
         {/* Services */}
         <section className="mx-auto max-w-7xl px-5 lg:px-10">
           <SectionHeading badge="خدمات المسجد" icon={LayoutGrid} title="كل ما تحتاجه في مكان واحد" description="الأذكار والرقية والأحكام والدروس الأسبوعية، والسبحة واتجاه القبلة" />
-          {/* 2 cards a row on phones and tablets (an odd last one spans the row), 4 on large screens. */}
+          {/* 2 cards a row on phones and tablets (see serviceSpan), 4 on large screens. */}
           <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-            {services.map(({ title, detail, icon: Icon, href }, index) => (
-              <Link
-                key={href}
-                href={href}
-                className={`group flex flex-col items-center gap-3 rounded-2xl border border-[var(--line)] bg-white p-5 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${
-                  index === services.length - 1 && services.length % 2 === 1 ? "col-span-2 lg:col-span-1" : ""
-                }`}
-              >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--tint)] text-[var(--emerald)] transition-colors group-hover:bg-[var(--emerald)] group-hover:text-white">
-                  <Icon size={22} />
-                </span>
-                <span>
-                  <strong className="block text-sm font-bold text-[var(--emerald-deep)] sm:text-base">{title}</strong>
-                  <small className="mt-1 block text-xs text-[var(--muted)]">{detail}</small>
-                </span>
-                <ChevronLeft size={16} className="text-[var(--muted)] transition-transform group-hover:-translate-x-1" />
-              </Link>
-            ))}
+            {services.map((service, index) => {
+              const { title, detail, icon: Icon, href } = service;
+              const featured = "wide" in service;
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={`group flex flex-col items-center gap-3 rounded-2xl border p-5 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${serviceSpan(service, index)} ${
+                    featured ? "hero-pattern border-[var(--amber)] text-white" : "border-[var(--line)] bg-white"
+                  }`}
+                >
+                  <span
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                      featured
+                        ? "bg-[var(--amber)] text-[var(--emerald-deep)] group-hover:bg-white"
+                        : "bg-[var(--tint)] text-[var(--emerald)] group-hover:bg-[var(--emerald)] group-hover:text-white"
+                    }`}
+                  >
+                    <Icon size={22} />
+                  </span>
+                  <span>
+                    <strong
+                      className={`block text-sm font-bold sm:text-base ${
+                        featured ? "text-white" : "gold" in service ? "text-[var(--amber)]" : "text-[var(--emerald-deep)]"
+                      }`}
+                    >
+                      {title}
+                    </strong>
+                    <small className={`mt-1 block text-xs ${featured ? "text-[var(--amber)]" : "text-[var(--muted)]"}`}>{detail}</small>
+                  </span>
+                  <ChevronLeft
+                    size={16}
+                    className={`transition-transform group-hover:-translate-x-1 ${featured ? "text-white/70" : "text-[var(--muted)]"}`}
+                  />
+                </Link>
+              );
+            })}
           </div>
         </section>
 
