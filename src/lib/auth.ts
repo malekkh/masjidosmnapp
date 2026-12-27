@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "crypto";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
+import { PostgresError } from "postgres";
 import { sql } from "@/lib/db";
 import type { Profile, UserRole } from "@/lib/types";
 
@@ -34,6 +35,35 @@ function hashToken(token: string) {
 
 export function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
+}
+
+const BCRYPT_COST = 12;
+
+export class EmailTakenError extends Error {}
+
+/** bcrypt ignores bytes past 72; refuse rather than silently truncate (Arabic letters are 2 bytes). */
+export function passwordTooLong(password: string) {
+  return Buffer.byteLength(password, "utf8") > 72;
+}
+
+/** Creates a user and their profile in one transaction. Throws EmailTakenError for a used email. */
+export async function createUser(input: { email: string; password: string; fullName: string; role: UserRole }): Promise<string> {
+  if (passwordTooLong(input.password)) throw new Error("password longer than 72 bytes");
+  const passwordHash = await bcrypt.hash(input.password, BCRYPT_COST);
+
+  try {
+    return await sql.begin(async (tx) => {
+      const [user] = await tx<{ id: string }[]>`
+        insert into users (email, password_hash) values (${normalizeEmail(input.email)}, ${passwordHash}) returning id
+      `;
+      await tx`insert into profiles (id, full_name, role) values (${user.id}, ${input.fullName}, ${input.role})`;
+      return user.id;
+    });
+  } catch (error) {
+    // 23505 = unique_violation on users.email
+    if (error instanceof PostgresError && error.code === "23505") throw new EmailTakenError();
+    throw error;
+  }
 }
 
 /** Returns the user id if the email and password match, otherwise null. */

@@ -1,59 +1,62 @@
 # Project progress: Masjid Osman bin Affan app
 
-Last updated: 2026-12-24
+Last updated: 2026-12-27
+
+**Branch:** `migrate-off-supabase`. Everything below is committed and pushed (latest: `40db453`, plus the admins page once it's committed).
+**Do not merge into `main` until the OVH server is live:** Vercel deploys `main` and has no database for the new code.
 
 ## 1. Move from Vercel + Supabase to a self-hosted VPS: DONE (code), not yet deployed
 
-**Branch:** `migrate-off-supabase`. Commit `8516627` is pushed to GitHub. **Do not merge into `main` until the VPS is live**: Vercel deploys `main` and has no database for the new code.
-
 **Decisions**
 - Hosting: an **OVH VPS-1** (2 vCores, 4 GB RAM, about €4–6/month), Ubuntu 24.04, Cloudflare DNS (free).
-- Stack on the server: Docker Compose with 3 containers, `db` (Postgres 17), `app` (Next.js standalone) and `caddy` (HTTPS).
+- On the server: Docker Compose with 3 containers: `db` (Postgres 17), `app` (Next.js standalone) and `caddy` (HTTPS).
 - No Better Auth or Drizzle: our own small auth module plus the `postgres` (postgres.js v4) package.
 
 **What was built**
 - `src/lib/db.ts`: database connection. Server Components use `await db()`; Server Actions and Route Handlers use `sql`.
 - `src/lib/auth.ts`: email/password login with bcrypt (Supabase hashes imported as-is) and database sessions (`session` cookie). Rate limiting is in `src/lib/rate-limit.ts`.
-- The rules Supabase RLS enforced now live in the code. The list is in `db/README.md`.
-- `db/migrations/` holds the schema. `npm run db:migrate` applies new files; the server runs it automatically on start.
-- `scripts/import-from-supabase.mjs` copies all data (`npm run db:import`, add `-- --replace` to overwrite). `--replace` keeps media/videos.
-- `Dockerfile`, `docker-compose.yml`, `Caddyfile`, `scripts/backup.sh`, and **`docs/DEPLOY.md`**, the full OVH setup guide with the monthly checklist.
+- The rules Supabase RLS used to enforce are now in the code (every dashboard action checks the admin role). The list is in `db/README.md`.
+- `db/migrations/` holds the schema. `npm run db:migrate` applies new files; the server runs it automatically on start. **Never edit an applied migration: add a new numbered file.**
+- `scripts/import-from-supabase.mjs` copies all data (`npm run db:import`, add `-- --replace` to overwrite; it keeps media and adhkar).
+- `Dockerfile`, `docker-compose.yml`, `Caddyfile`, `scripts/backup.sh`, and **`docs/DEPLOY.md`** (the full OVH setup guide with the monthly checklist).
 
-**Bugs found and fixed:** answer/reject question had no role check (only RLS protected it). `proxy.ts` was at the project root, so it never ran; it's now `src/proxy.ts`.
-
-**Local setup (done):** local Postgres 17, database `masjid`, `DATABASE_URL` in `.env.local` (also in `.env`). Supabase data imported through the **session pooler** URL; the direct `db.<ref>.supabase.co` host fails because it's IPv6-only.
+**Local setup (done):** local Postgres 17, database `masjid`, `DATABASE_URL` in `.env.local` (also in `.env`). Supabase data was imported through the **session pooler** URL; the direct `db.<ref>.supabase.co` host fails because it's IPv6-only.
 
 **Still to do for go-live:** buy the VPS and domain, follow `docs/DEPLOY.md`, import data, test, then switch DNS. Keep Vercel and Supabase for one week, then cancel.
 
-## 2. Homepage redesign + video sections: BUILT, tested, NOT committed yet
+## 2. Site features (all committed)
 
-Request: remove prayer times, center the hero title, redesign in the style of othmanalkhamees.com (keeping our colors), and add المحاضرات / المجالس العلمية / الخطب المنبرية with YouTube videos playing inside the site.
+**Homepage** (`src/app/page.tsx`)
+- Hero with the mosque photo and site search; prayer times removed.
+- The one "important" announcement, then **خدمات المسجد**: 8 cards (أذكار، أدعية من القرآن والسنة، الرقية الشرعية، أحكام العبادات، إعلانات المسجد، سبحة، قبلة، نبذة). 2 a row on phones and tablets, 4 on large screens.
+- **مسارات الدعوة والعلم**: the media section cards (label only, no big title), then the stats "بالأرقام".
 
-**Design (from the reference site's Tailwind classes)**
-- Font changed from Cairo to **Alexandria**. The emerald/amber palette is kept; new tints `--tint` and `--tint-soft` were added in `globals.css`.
-- Sticky white header with pill-style nav links (active page highlighted), an "اسأل عن دينك" button, and a mobile menu below `lg`.
-- Hero: centered title over an emerald gradient with an eight-pointed star pattern (`.hero-pattern`), plus a glass bar with links to the 3 sections.
-- Sections: pill label + title + subtitle (`SectionHeading`), video cards (16:9 thumbnail, play icon, duration), stats "بالأرقام", a call-to-action box, and a dark footer with an amber stripe.
-- Phones: video rows swipe sideways. Tablet and desktop: a grid.
+**Media (videos)**: migration `0002_media.sql`. Sections (`media_sections`) and items (`media_items`) store the **YouTube id** plus metadata, never video files. Pages are `/media`, `/media/[section]` and `/media/[section]/[id]` (click-to-load youtube-nocookie player). Admins manage sections and videos at `/dashboard/media`.
 
-**Database:** `db/migrations/0002_media.sql`
-- `media_sections` (slug, name, icon): seeded with `lectures`, `majalis`, `khutab`. A new section is just one inserted row.
-- `media_items`: stores the **YouTube video id** plus title, speaker, description, duration, date and published flag. The URL, embed and thumbnail are derived from the id. Videos are never stored.
+**Adhkar / duas / ruqyah in the database**: migrations `0006_dhikr.sql` (schema + 180 items) and `0007_merge_duas.sql`.
+- Tables: `dhikr_collections` (one page, e.g. `/dhikr/duas`), then `dhikr_sections` (ordered), then `dhikr_items` (kind `quran`/`sunnah`/`text`, text, title, reference, note, repeat count, position).
+- `/dhikr/duas`, "أدعية من القرآن والسنة": أدعية من القرآن (48, from dorar.net) and أدعية من السنة (96, from kalemtayeb.com).
+- `/dhikr/ruqyah`, "الرقية الشرعية" (from saaid.org): conditions (3), Quran passages (20, verse references added by us, please verify), duas (13).
+- Quran text uses the **Amiri Quran** font (`src/lib/fonts.ts`, `.font-quran`). Items have copy buttons and appear in site search.
+- Sources are stored in the DB but deliberately not shown on the pages.
+- Admins edit everything at `/dashboard/dhikr`: page title/description; add, rename, reorder and delete sections; add, edit, move and delete items. Numbering stays 1..n automatically.
 
-**Pages**
-- `/media`: all sections.
-- `/media/[section]`: one section, paginated at 12 per page.
-- `/media/[section]/[id]`: watch page. The player loads YouTube's iframe (youtube-nocookie) only on click.
-- `/dashboard/media` (admin only): add, edit and delete videos. Paste any YouTube link; a thumbnail preview shows when it's recognized.
+**Other pages**
+- `/tasbih`: tap counter per dhikr (33/100/no limit), saved in the visitor's browser only.
+- `/qibla`: bearing from the mosque (approximate coordinates 34.53, 36.09 in `QiblaFinder.tsx`; replace with the exact location) or from the visitor's location, with a live compass on phones.
+- `/about`, `/announcements` (posters, weekly lesson schedule), `/ibadah`, `/adhkar` (Hisn al-Muslim API), `/search`.
 
-**Key files:** `src/lib/media.ts`, `src/lib/youtube.ts`, `src/components/media/*`, `src/components/SectionHeading.tsx`, `src/components/useActionForm.ts` (forms keep their input on validation errors), `src/app/page.tsx`.
+**Dashboard** (`/dashboard`, admin only): overview, المرئيات, الأدعية والرقية, إعلانات المسجد, الجدول الأسبوعي, المسؤولون (add admins; see below).
 
-**Tested:** 31 end-to-end checks for media, the earlier 21 auth checks still pass, 26 YouTube-parser checks, screenshots at desktop and 390px phone width (no horizontal overflow), and the play button loads the YouTube embed.
+## 3. Testing notes
+- End-to-end scripts run against a separate test cluster (scratchpad `pgdata`, port 55432, database `masjid_test`) with `next start -p 3456`, never against the real local data.
+- Results so far: 21 auth checks, 31 media checks, 19 dhikr dashboard checks, all passing. Screenshots are checked at desktop width and at 390px phone width.
 
-**After pulling these changes:** run `npm run db:migrate` (creates the media tables). This was already done on the local DB.
+## 4. Dev tips
+- Test on a phone through a Cloudflare quick tunnel: `cloudflared tunnel --url http://localhost:3000` while `npm run dev` runs. `next.config.ts` allows `*.trycloudflare.com` for dev only. The URL changes every time.
+- After pulling, run `npm run db:migrate`.
 
 ## Next steps
-- [ ] Review the redesign in the browser (`npm run dev`), then commit it to the branch.
+- [ ] Verify the ruqyah verse references and the mosque coordinates for the qibla page.
 - [ ] Add real videos through `/dashboard/media`.
-- [ ] Deploy to OVH (`docs/DEPLOY.md`).
-- [ ] Optional: let sheikhs (not only admins) add videos, and a real hero photo instead of the pattern.
+- [ ] Deploy to OVH (`docs/DEPLOY.md`), then merge into `main`.

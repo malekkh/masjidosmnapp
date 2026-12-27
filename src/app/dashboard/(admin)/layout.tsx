@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { CalendarClock, CalendarDays, HandHeart, LogOut, PlayCircle, ShieldCheck } from "lucide-react";
+import { CalendarClock, CalendarDays, HandHeart, LogOut, PlayCircle, ShieldCheck, UsersRound } from "lucide-react";
 import { getCurrentProfile } from "@/lib/auth";
 import { signOut } from "@/app/dashboard/actions";
 import SubmitButton from "@/components/SubmitButton";
@@ -11,6 +11,7 @@ const navItems = [
   { href: "/dashboard/dhikr", label: "الأدعية والرقية", icon: HandHeart },
   { href: "/dashboard/announcements", label: "إعلانات المسجد", icon: CalendarDays },
   { href: "/dashboard/schedule", label: "الجدول الأسبوعي", icon: CalendarClock },
+  { href: "/dashboard/admins", label: "المسؤولون", icon: UsersRound },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
