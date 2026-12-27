@@ -3,7 +3,8 @@ import { ArrowLeft, type LucideIcon } from "lucide-react";
 
 type Props = {
   badge: string;
-  title: string;
+  /** Optional: some sections show only the pill label. */
+  title?: string;
   description?: string | null;
   icon?: LucideIcon;
   /** Shows a "view all" link beside the title (the heading then aligns to the side on wide screens). */
@@ -20,7 +21,7 @@ export default function SectionHeading({ badge, title, description, icon: Icon, 
         {Icon && <Icon size={16} />}
         {badge}
       </span>
-      <Tag className="text-2xl font-bold text-[var(--emerald-deep)] sm:text-3xl">{title}</Tag>
+      {title && <Tag className="text-2xl font-bold text-[var(--emerald-deep)] sm:text-3xl">{title}</Tag>}
       {description && <p className="mt-2 text-sm text-[var(--muted)] sm:text-base">{description}</p>}
     </>
   );

@@ -33,6 +33,9 @@
   ::selection { background: #b7d8ca; color: var(--emerald-deep); }
 }
 
+/* Quran text (the font variable is set by the pages that use it, see src/lib/fonts.ts). */
+.font-quran { font-family: var(--font-quran), var(--font-alexandria), serif; }
+
 /* Hero background: eight-pointed star (two overlapping squares) tiled over a deep emerald gradient. */
 .hero-pattern {
   background-color: var(--emerald-deep);

@@ -15,6 +15,7 @@ import {
   searchAbout,
   searchAdhkar,
   searchAnnouncements,
+  searchDhikr,
   searchLessons,
   searchMedia,
   searchRulings,
@@ -61,14 +62,15 @@ async function Results({ query, words, section }: { query: string; words: string
   const known = mediaSection || ["rulings", "adhkar", "announcements", "about"].includes(section);
   const wants = (kind: string) => !known || section === kind;
 
-  const [media, rulings, announcements, lessons] = await Promise.all([
+  const [media, rulings, announcements, lessons, dhikr] = await Promise.all([
     !known || mediaSection ? searchMedia(words, mediaSection?.id) : [],
     wants("rulings") ? searchRulings(words) : [],
     wants("announcements") ? searchAnnouncements(words) : [],
     wants("announcements") ? searchLessons(words) : [],
+    wants("adhkar") ? searchDhikr(words) : [],
   ]);
   const about = wants("about") ? searchAbout(words) : null;
-  const found = Boolean(about) || media.length + rulings.length + announcements.length + lessons.length > 0;
+  const found = Boolean(about) || media.length + rulings.length + announcements.length + lessons.length + dhikr.length > 0;
 
   return (
     <div className="mt-10 space-y-10">
@@ -103,6 +105,18 @@ async function Results({ query, words, section }: { query: string; words: string
         <Group title="أحكام العبادات" count={rulings.length}>
           {rulings.map((ruling) => (
             <Row key={ruling.id} href={`/ibadah/${ruling.category_slug}/${ruling.id}`} title={ruling.title} detail={ruling.category_name} />
+          ))}
+        </Group>
+      )}
+      {dhikr.length > 0 && (
+        <Group title="الأذكار والرقية" count={dhikr.length}>
+          {dhikr.map((item) => (
+            <Row
+              key={item.id}
+              href={`/dhikr/${item.slug}#item-${item.section_index}-${item.position}`}
+              title={item.text.length > 90 ? `${item.text.slice(0, 90)}…` : item.text}
+              detail={item.collection}
+            />
           ))}
         </Group>
       )}

@@ -92,6 +92,21 @@ export async function searchLessons(words: string[]) {
   `;
 }
 
+/** Items of the adhkar and ruqyah collections stored in the database, with where they sit on their page. */
+export async function searchDhikr(words: string[]) {
+  const sql = await db();
+  return sql<{ id: string; slug: string; collection: string; section_index: number; position: number; text: string }[]>`
+    select i.id, c.slug, c.title as collection, i.position, i.text,
+           (select count(*) from dhikr_sections p where p.collection_id = c.id and p.sort_order <= s.sort_order)::int as section_index
+    from dhikr_items i
+    join dhikr_sections s on s.id = i.section_id
+    join dhikr_collections c on c.id = s.collection_id
+    where c.published and ${matches(sql, sql`concat_ws(' ', c.title, i.title, i.text, i.reference)`, words)}
+    order by c.sort_order, s.sort_order, i.position
+    limit ${SEARCH_LIMIT}
+  `;
+}
+
 /** Adhkar categories with a match in the title or in a single dhikr. They come from an outside service. */
 export async function searchAdhkar(words: string[]) {
   const categories = await getAdhkarCategories();
