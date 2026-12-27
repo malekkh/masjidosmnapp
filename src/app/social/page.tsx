@@ -5,14 +5,14 @@ import SiteFooter from "@/components/SiteFooter";
 import { db } from "@/lib/db";
 import type { SocialLink } from "@/lib/types";
 import { FacebookIcon, InstagramIcon, SOCIAL_BRAND, TiktokIcon, WhatsappIcon, YoutubeIcon } from "@/components/icons/SocialIcons";
-import { MOSQUE_LOCATION_NAME, MOSQUE_MAPS_URL } from "@/lib/constants";
+import { MOSQUE_MAPS_URL } from "@/lib/constants";
 
-const PLATFORM_META: Record<string, { label: string; handle: string; Icon: (props: { size?: number; className?: string }) => React.JSX.Element }> = {
-  whatsapp: { label: "واتساب", handle: "قناة إعلانات المسجد", Icon: WhatsappIcon },
-  facebook: { label: "فيسبوك", handle: "صفحتنا الرسمية", Icon: FacebookIcon },
-  instagram: { label: "إنستغرام", handle: "@masjid_osman_bn_affan", Icon: InstagramIcon },
-  youtube: { label: "يوتيوب", handle: "خطب ومحاضرات", Icon: YoutubeIcon },
-  tiktok: { label: "تيك توك", handle: "@masjid_osman_bn_affan", Icon: TiktokIcon },
+const PLATFORM_META: Record<string, { label: string; Icon: (props: { size?: number; className?: string }) => React.JSX.Element }> = {
+  whatsapp: { label: "واتساب", Icon: WhatsappIcon },
+  facebook: { label: "فيسبوك", Icon: FacebookIcon },
+  instagram: { label: "إنستغرام", Icon: InstagramIcon },
+  youtube: { label: "يوتيوب", Icon: YoutubeIcon },
+  tiktok: { label: "تيك توك", Icon: TiktokIcon },
 };
 
 export default async function SocialPage() {
@@ -44,7 +44,6 @@ export default async function SocialPage() {
           </span>
           <span className="flex-1">
             <strong className="block text-base text-[var(--emerald-deep)]">الموقع على الخرائط</strong>
-            <small className="text-xs text-[var(--muted)]">{MOSQUE_LOCATION_NAME}</small>
           </span>
           <ExternalLink className="shrink-0 text-[var(--muted)]" size={18} />
         </a>
@@ -82,7 +81,6 @@ export default async function SocialPage() {
                     <strong className="block text-base text-[var(--emerald-deep)]">
                       {meta?.label ?? link.platform}
                     </strong>
-                    <small className="text-xs text-[var(--muted)]">{meta?.handle ?? link.url}</small>
                   </span>
                   <ExternalLink className="shrink-0 text-[var(--muted)]" size={18} />
                 </a>
