@@ -107,7 +107,14 @@ function Item({ item, anchor }: { item: DhikrItem; anchor: string }) {
       </div>
       {!plain && (
         <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--line)] pt-3">
-          <span className="text-xs font-medium text-[var(--muted)]">{item.reference}</span>
+          <span className="text-xs font-medium text-[var(--muted)]">
+            {item.reference}
+            {item.repeat_count && item.repeat_count > 1 && (
+              <span className="ms-2 rounded-full bg-[var(--tint)] px-2 py-0.5 font-bold text-[var(--emerald)]">
+                التكرار: {item.repeat_count.toLocaleString("ar-LB")}
+              </span>
+            )}
+          </span>
           <CopyButton text={item.reference ? `${item.text}\n${item.reference}` : item.text} />
         </div>
       )}
