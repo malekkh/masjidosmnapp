@@ -22,8 +22,9 @@ COPY --from=build --chown=app:app /app/public ./public
 # The migration runner needs the `postgres` package (no dependencies of its own). Next.js bundles
 # it into the server code, so the standalone output doesn't contain a copy of it.
 COPY --from=deps --chown=app:app /app/node_modules/postgres ./node_modules/postgres
-COPY --from=build --chown=app:app /app/scripts/migrate.mjs /app/scripts/import-from-supabase.mjs ./scripts/
+COPY --from=build --chown=app:app /app/scripts/migrate.mjs /app/scripts/import-from-supabase.mjs /app/scripts/apply-content-fixes.mjs ./scripts/
 COPY --from=build --chown=app:app /app/db/migrations ./db/migrations
+COPY --from=build --chown=app:app /app/db/content-fixes.sql ./db/content-fixes.sql
 
 USER app
 EXPOSE 3000

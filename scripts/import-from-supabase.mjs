@@ -10,6 +10,8 @@
 // --replace empties the imported tables first (needed for the final re-import before switching over).
 // Content that only exists on the new server (media sections, videos, the weekly schedule,
 // announcement posters and the important mark) is kept, including who added it.
+// Afterwards db/content-fixes.sql re-applies the corrections made to imported content.
+import { readFileSync } from "node:fs";
 import postgres from "postgres";
 
 const sourceUrl = process.env.SOURCE_DATABASE_URL;
@@ -91,6 +93,9 @@ try {
       `;
       await tx`update announcements set is_important = true where id in (select id from kept_important)`;
     }
+
+    // Corrections made on the new site to imported content, so a re-import doesn't undo them.
+    await tx.unsafe(readFileSync(new URL("../db/content-fixes.sql", import.meta.url), "utf8"));
   });
 
   console.log(`users: ${users.length}`);
