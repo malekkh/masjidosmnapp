@@ -31,6 +31,7 @@ function readLesson(formData: FormData) {
       start_time: prayer ? null : startTime,
       speaker: text("speaker").slice(0, 100) || null,
       location: text("location").slice(0, 100) || null,
+      note: text("note").slice(0, 200) || null,
       published: formData.get("published") === "on",
     },
   };

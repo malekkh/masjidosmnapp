@@ -51,6 +51,10 @@ export default function LessonFields({ lesson }: { lesson?: WeeklyLesson }) {
         المكان <span className="font-normal text-[var(--muted)]">(اختياري)</span>
         <input name="location" maxLength={100} defaultValue={lesson?.location ?? ""} className={inputClass} />
       </label>
+      <label className={`${labelClass} sm:col-span-2`}>
+        ملاحظة <span className="font-normal text-[var(--muted)]">(اختياري، تظهر باللون الأحمر في الجدول، مثل: متوقف هذا الأسبوع)</span>
+        <input name="note" maxLength={200} defaultValue={lesson?.note ?? ""} className={inputClass} />
+      </label>
       <label className="flex items-center gap-2 text-sm font-bold text-[var(--emerald-deep)] sm:col-span-2">
         <input type="checkbox" name="published" defaultChecked={lesson?.published ?? true} /> إظهار الدرس في الجدول
         <span className="font-normal text-[var(--muted)]">(ألغِه لإيقاف الدرس مؤقتًا دون حذفه)</span>

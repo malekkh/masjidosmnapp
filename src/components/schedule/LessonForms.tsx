@@ -39,6 +39,7 @@ export function EditLessonForm({ lesson }: { lesson: WeeklyLesson }) {
         <span className="min-w-0 flex-1">
           <strong className="block break-words">{lesson.title}</strong>
           <span className="text-sm text-[var(--muted)]">{formatLessonTime(lesson)}</span>
+          {lesson.note && <span className="block break-words text-sm font-bold text-red-600">{lesson.note}</span>}
         </span>
         {!lesson.published && <span className="shrink-0 text-xs font-bold text-[var(--muted)]">متوقف مؤقتًا</span>}
         <ChevronDown size={18} className="shrink-0 text-[var(--muted)] transition-transform group-open:rotate-180" />

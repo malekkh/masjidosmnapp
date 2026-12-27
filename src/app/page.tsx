@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  ArrowLeft,
   BookOpen,
   CalendarDays,
   ChevronLeft,
@@ -31,7 +30,7 @@ const services = [
   { title: "أدعية من القرآن والسنة", detail: "أدعية مأثورة", icon: HandHeart, href: "/dhikr/duas" },
   { title: "الرقية الشرعية", detail: "من الكتاب والسنة", icon: ShieldCheck, href: "/dhikr/ruqyah" },
   { title: "أحكام العبادات", detail: "أحكام فقهية موثّقة", icon: HeartHandshake, href: "/ibadah" },
-  { title: "إعلانات المسجد", detail: "الدروس والفعاليات", icon: CalendarDays, href: "/announcements" },
+  { title: "الدروس الأسبوعية", detail: "جدول الدروس والمحاضرات", icon: CalendarDays, href: "/announcements" },
   { title: "سبحة", detail: "عدّاد التسبيح", icon: CircleDotDashed, href: "/tasbih" },
   { title: "قبلة", detail: "اتجاه الكعبة", icon: Compass, href: "/qibla" },
   { title: "نبذة", detail: "تعرّف على المسجد", icon: Landmark, href: "/about" },
@@ -63,26 +62,17 @@ export default async function Home() {
       <Hero sections={sections} />
 
       <div className="space-y-16 pb-16 pt-14 md:space-y-20 md:pt-16">
-        {/* The one important announcement, with a link to the weekly schedule (always shown) */}
-        <section className="mx-auto max-w-7xl px-5 lg:px-10">
-          {important ? (
-            <>
-              <SectionHeading badge="آخر المستجدات" icon={Megaphone} title="إعلان مهم" href="/announcements" hrefLabel="الجدول الأسبوعي للدروس" />
-              <AnnouncementCard announcement={important} featured />
-            </>
-          ) : (
-            <Link
-              href="/announcements"
-              className="mx-auto flex w-fit items-center gap-3 rounded-2xl border-2 border-[var(--amber)] bg-white px-6 py-4 font-bold text-[var(--emerald-deep)] shadow-sm transition-shadow hover:shadow-md"
-            >
-              <CalendarDays size={22} className="text-[var(--emerald)]" /> الجدول الأسبوعي للدروس <ArrowLeft size={17} />
-            </Link>
-          )}
-        </section>
+        {/* The one important announcement, when there is one; the weekly lessons are a service card below. */}
+        {important && (
+          <section className="mx-auto max-w-7xl px-5 lg:px-10">
+            <SectionHeading badge="آخر المستجدات" icon={Megaphone} title="إعلان مهم" href="/announcements" hrefLabel="كل الإعلانات" />
+            <AnnouncementCard announcement={important} featured />
+          </section>
+        )}
 
         {/* Services */}
         <section className="mx-auto max-w-7xl px-5 lg:px-10">
-          <SectionHeading badge="خدمات المسجد" icon={LayoutGrid} title="كل ما تحتاجه في مكان واحد" description="الأذكار والرقية والأحكام والإعلانات، والسبحة واتجاه القبلة" />
+          <SectionHeading badge="خدمات المسجد" icon={LayoutGrid} title="كل ما تحتاجه في مكان واحد" description="الأذكار والرقية والأحكام والدروس الأسبوعية، والسبحة واتجاه القبلة" />
           {/* 2 cards a row on phones and tablets (an odd last one spans the row), 4 on large screens. */}
           <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {services.map(({ title, detail, icon: Icon, href }, index) => (

@@ -1,4 +1,4 @@
-import { Clock, MapPin, UserRound } from "lucide-react";
+import { AlertCircle, Clock, MapPin, UserRound } from "lucide-react";
 import { currentWeekday, formatLessonTime, WEEKDAYS } from "@/lib/schedule";
 import type { WeeklyLesson } from "@/lib/types";
 
@@ -42,6 +42,11 @@ export default function WeeklySchedule({ lessons }: { lessons: WeeklyLesson[] })
                         </span>
                       )}
                     </div>
+                  )}
+                  {lesson.note && (
+                    <p className="mt-2 flex items-start gap-1.5 break-words text-sm font-bold leading-6 text-red-600">
+                      <AlertCircle size={15} className="mt-[5px] shrink-0" /> {lesson.note}
+                    </p>
                   )}
                 </li>
               ))}

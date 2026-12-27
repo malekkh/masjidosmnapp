@@ -6,6 +6,7 @@ import { processAnnouncementImage, type ProcessedImage } from "@/lib/announcemen
 import { getProfileWithRole } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { parseDateTimeInput } from "@/lib/format";
+import { APPROX_PRAYER_TIME, PRAYERS } from "@/lib/schedule";
 import { isUuid } from "@/lib/uuid";
 
 export type AnnouncementActionState = { error?: string; success?: boolean; savedAt?: number };
@@ -15,10 +16,19 @@ function readAnnouncement(formData: FormData) {
   const description = String(formData.get("description") ?? "").trim() || null;
   const speaker = String(formData.get("speaker") ?? "").trim() || null;
   const location = String(formData.get("location") ?? "").trim() || null;
-  const startsAt = String(formData.get("startsAt") ?? "");
+  const day = String(formData.get("startDate") ?? "");
+  const timing = String(formData.get("timing") ?? "");
+  const startTime = String(formData.get("startTime") ?? "");
   const published = formData.get("published") === "on";
   const important = formData.get("important") === "on";
-  const date = parseDateTimeInput(startsAt);
+
+  // Only a clock time is shown as such; after a prayer or with no time, the time part of starts_at
+  // just keeps the day's announcements in a sensible order.
+  const prayer = PRAYERS.find(({ value }) => value === timing)?.value ?? null;
+  const timeMode = prayer ? "after_prayer" : timing === "none" ? "none" : "fixed";
+  const clock = prayer ? APPROX_PRAYER_TIME[prayer] : timeMode === "none" ? "00:00" : startTime;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(clock)) return null;
+  const date = parseDateTimeInput(`${day}T${clock}`);
 
   if (!title || !date) return null;
   return {
@@ -27,6 +37,8 @@ function readAnnouncement(formData: FormData) {
     speaker,
     location,
     starts_at: date.toISOString(),
+    time_mode: timeMode,
+    after_prayer: prayer,
     published,
     is_important: important,
   };
@@ -77,7 +89,7 @@ export async function createAnnouncement(
   if (!profile) return { error: "هذا الإجراء متاح للمسؤول فقط." };
 
   const announcement = readAnnouncement(formData);
-  if (!announcement) return { error: "يرجى إدخال العنوان والتاريخ بشكل صحيح." };
+  if (!announcement) return { error: "يرجى إدخال العنوان والتاريخ والوقت بشكل صحيح." };
   if (announcement.is_important && !announcement.published) return { error: IMPORTANT_DRAFT };
 
   const image = await readImage(formData);

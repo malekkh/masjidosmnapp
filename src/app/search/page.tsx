@@ -7,9 +7,8 @@ import SearchBar from "@/components/SearchBar";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import Skeleton from "@/components/Skeleton";
-import { formatAnnouncementDate } from "@/lib/format";
 import { getMediaSections } from "@/lib/media";
-import { formatLessonTime, WEEKDAYS } from "@/lib/schedule";
+import { formatAnnouncementWhen, formatLessonTime, WEEKDAYS } from "@/lib/schedule";
 import {
   SEARCH_LIMIT,
   searchAbout,
@@ -89,7 +88,7 @@ async function Results({ query, words, section }: { query: string; words: string
       {announcements.length > 0 && (
         <Group title="الإعلانات" count={announcements.length}>
           {announcements.map((item) => (
-            <Row key={item.id} href={`/announcements/${item.id}`} title={item.title} detail={formatAnnouncementDate(item.starts_at)} />
+            <Row key={item.id} href={`/announcements/${item.id}`} title={item.title} detail={formatAnnouncementWhen(item)} />
           ))}
         </Group>
       )}

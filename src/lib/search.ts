@@ -73,8 +73,8 @@ export async function searchRulings(words: string[]) {
 /** Announcements that are not over yet, including the important one. */
 export async function searchAnnouncements(words: string[]) {
   const sql = await db();
-  return sql<Pick<Announcement, "id" | "title" | "starts_at">[]>`
-    select a.id, a.title, a.starts_at from announcements a
+  return sql<Pick<Announcement, "id" | "title" | "starts_at" | "time_mode" | "after_prayer">[]>`
+    select a.id, a.title, a.starts_at, a.time_mode, a.after_prayer from announcements a
     where a.published and ${NOT_OVER(sql)}
       and ${matches(sql, sql`concat_ws(' ', a.title, a.speaker, a.location, a.description)`, words)}
     order by a.starts_at

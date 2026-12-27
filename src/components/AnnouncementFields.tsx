@@ -1,5 +1,5 @@
 import PosterField from "@/components/announcements/PosterField";
-import { toDateTimeInput } from "@/lib/format";
+import AnnouncementTimingFields from "@/components/announcements/AnnouncementTimingFields";
 import type { Announcement } from "@/lib/types";
 
 export default function AnnouncementFields({ announcement }: { announcement?: Announcement }) {
@@ -14,16 +14,7 @@ export default function AnnouncementFields({ announcement }: { announcement?: An
           className="mt-2 w-full rounded-xl border border-[var(--line)] p-3 font-normal outline-none"
         />
       </label>
-      <label className="text-sm font-bold text-[var(--emerald-deep)]">
-        التاريخ والوقت
-        <input
-          required
-          type="datetime-local"
-          name="startsAt"
-          defaultValue={announcement ? toDateTimeInput(announcement.starts_at) : undefined}
-          className="mt-2 w-full rounded-xl border border-[var(--line)] p-3 font-normal outline-none"
-        />
-      </label>
+      <AnnouncementTimingFields announcement={announcement} />
       <label className="text-sm font-bold text-[var(--emerald-deep)]">
         المتحدث
         <input

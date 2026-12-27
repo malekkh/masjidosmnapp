@@ -1,5 +1,5 @@
 import { CalendarDays, MapPin, UserRound } from "lucide-react";
-import { formatAnnouncementDate } from "@/lib/format";
+import { formatAnnouncementWhen } from "@/lib/schedule";
 import type { Announcement } from "@/lib/types";
 
 /** Date, speaker and place of an announcement. */
@@ -7,7 +7,7 @@ export default function AnnouncementMeta({ announcement, className = "" }: { ann
   return (
     <div className={`flex flex-wrap gap-x-5 gap-y-2 text-sm text-[var(--muted)] ${className}`}>
       <span className="flex items-center gap-1.5 font-bold text-[var(--emerald)]">
-        <CalendarDays size={16} className="shrink-0" /> {formatAnnouncementDate(announcement.starts_at)}
+        <CalendarDays size={16} className="shrink-0" /> {formatAnnouncementWhen(announcement)}
       </span>
       {announcement.speaker && (
         <span className="flex items-center gap-1.5">

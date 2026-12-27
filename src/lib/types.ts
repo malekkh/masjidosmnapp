@@ -26,6 +26,10 @@ export type Announcement = {
   published: boolean;
   /** Shown on the homepage as "إعلان مهم"; at most one announcement has it. */
   is_important: boolean;
+  /** How the time is shown: the clock time of starts_at, after a prayer, or the date only. */
+  time_mode: AnnouncementTimeMode;
+  /** Set only when time_mode is "after_prayer". */
+  after_prayer: Prayer | null;
   created_by: string;
   created_at: string;
   /** Poster, joined from announcement_images; null when there is none. */
@@ -37,6 +41,8 @@ export type Announcement = {
 export type Prayer = "fajr" | "dhuhr" | "asr" | "maghrib" | "isha";
 
 /** A lesson that repeats every week. Exactly one of after_prayer and start_time is set. */
+export type AnnouncementTimeMode = "fixed" | "after_prayer" | "none";
+
 export type WeeklyLesson = {
   id: string;
   title: string;
@@ -47,6 +53,8 @@ export type WeeklyLesson = {
   after_prayer: Prayer | null;
   /** Lebanon wall-clock time, "18:30:00" */
   start_time: string | null;
+  /** Short note shown in red in the timetable, e.g. "متوقف هذا الأسبوع". */
+  note: string | null;
   published: boolean;
   created_at: string;
 };

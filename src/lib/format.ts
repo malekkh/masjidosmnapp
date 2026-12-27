@@ -1,13 +1,8 @@
-const MOSQUE_TIME_ZONE = "Asia/Beirut";
+export const MOSQUE_TIME_ZONE = "Asia/Beirut";
 
 /** "١٢ ديسمبر ٢٠٢٦", in Lebanon's time zone so the server and the browser agree on the day. */
 export function formatArabicDate(iso: string) {
   return new Intl.DateTimeFormat("ar-LB", { dateStyle: "long", timeZone: MOSQUE_TIME_ZONE }).format(new Date(iso));
-}
-
-/** Full date and time of an announcement, in Lebanon's time zone. */
-export function formatAnnouncementDate(iso: string) {
-  return new Intl.DateTimeFormat("ar-LB", { dateStyle: "full", timeStyle: "short", timeZone: MOSQUE_TIME_ZONE }).format(new Date(iso));
 }
 
 export function announcementImageUrl(imageId: string) {

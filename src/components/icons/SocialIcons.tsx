@@ -55,3 +55,20 @@ export function TiktokIcon({ size = 20, className }: IconProps) {
     </svg>
   );
 }
+
+/**
+ * Each platform's own colors, for a tile behind its white icon: WhatsApp green, Facebook blue,
+ * the Instagram gradient, YouTube red and TikTok black (its icon gets the cyan and pink edges).
+ */
+export const SOCIAL_BRAND: Record<string, { tile: React.CSSProperties; icon?: React.CSSProperties }> = {
+  whatsapp: { tile: { background: "#25D366" } },
+  facebook: { tile: { background: "#1877F2" } },
+  instagram: {
+    tile: { background: "radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%)" },
+  },
+  youtube: { tile: { background: "#FF0000" } },
+  tiktok: {
+    tile: { background: "#010101" },
+    icon: { filter: "drop-shadow(-1.5px -1px 0 #25F4EE) drop-shadow(1.5px 1px 0 #FE2C55)" },
+  },
+};

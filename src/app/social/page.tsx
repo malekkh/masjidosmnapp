@@ -4,7 +4,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { db } from "@/lib/db";
 import type { SocialLink } from "@/lib/types";
-import { FacebookIcon, InstagramIcon, TiktokIcon, WhatsappIcon, YoutubeIcon } from "@/components/icons/SocialIcons";
+import { FacebookIcon, InstagramIcon, SOCIAL_BRAND, TiktokIcon, WhatsappIcon, YoutubeIcon } from "@/components/icons/SocialIcons";
 import { MOSQUE_LOCATION_NAME, MOSQUE_MAPS_URL } from "@/lib/constants";
 
 const PLATFORM_META: Record<string, { label: string; handle: string; Icon: (props: { size?: number; className?: string }) => React.JSX.Element }> = {
@@ -58,6 +58,7 @@ export default async function SocialPage() {
             {links.map((link) => {
               const meta = PLATFORM_META[link.platform];
               const Icon = meta?.Icon ?? ExternalLink;
+              const brand = SOCIAL_BRAND[link.platform];
               return (
                 <a
                   key={link.id}
@@ -66,9 +67,17 @@ export default async function SocialPage() {
                   rel="noopener noreferrer"
                   className="flex items-center gap-4 rounded-2xl border border-[var(--line)] bg-white p-5 transition hover:border-[var(--emerald)]"
                 >
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e7f1eb] text-[var(--emerald)]">
-                    <Icon size={22} />
-                  </span>
+                  {brand ? (
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-sm" style={brand.tile}>
+                      <span className="flex" style={brand.icon}>
+                        <Icon size={24} />
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e7f1eb] text-[var(--emerald)]">
+                      <Icon size={22} />
+                    </span>
+                  )}
                   <span className="flex-1">
                     <strong className="block text-base text-[var(--emerald-deep)]">
                       {meta?.label ?? link.platform}
