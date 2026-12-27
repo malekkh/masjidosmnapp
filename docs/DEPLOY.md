@@ -45,7 +45,7 @@ echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 
 **SSH keys instead of passwords.** On your PC run `ssh-keygen -t ed25519` (if you don't
 have a key yet), then `ssh-copy-id deploy@YOUR_SERVER_IP`. Check that `ssh deploy@YOUR_SERVER_IP`
-works *without* a password, and only then turn passwords off on the server:
+works _without_ a password, and only then turn passwords off on the server:
 
 ```bash
 sudo sed -i 's/^#\?PasswordAuthentication .*/PasswordAuthentication no/' /etc/ssh/sshd_config
@@ -161,9 +161,9 @@ The app container applies any new files in `db/migrations/` before it starts.
 
 ## When something breaks
 
-| Symptom | First thing to try |
-|---|---|
-| Site down | `docker compose ps` and `docker compose logs --tail 100 app`, then `docker compose restart app` |
-| HTTPS error | `docker compose logs caddy`, and check that Cloudflare SSL mode is Full (strict) |
-| Server unreachable | Reboot it from the OVH control panel |
-| Data lost or broken | Restore the latest backup (step 6) |
+| Symptom             | First thing to try                                                                              |
+| ------------------- | ----------------------------------------------------------------------------------------------- |
+| Site down           | `docker compose ps` and `docker compose logs --tail 100 app`, then `docker compose restart app` |
+| HTTPS error         | `docker compose logs caddy`, and check that Cloudflare SSL mode is Full (strict)                |
+| Server unreachable  | Reboot it from the OVH control panel                                                            |
+| Data lost or broken | Restore the latest backup (step 6)                                                              |
