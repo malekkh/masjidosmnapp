@@ -15,6 +15,7 @@ import {
   Scale,
   ShieldCheck,
   Sparkles,
+  Star,
   TriangleAlert,
 } from "lucide-react";
 import Hero from "@/components/Hero";
@@ -32,6 +33,7 @@ const services = [
   { title: "أدعية من القرآن والسنة", detail: "أدعية مأثورة", icon: HandHeart, href: "/dhikr/duas" },
   { title: "الرقية الشرعية", detail: "من الكتاب والسنة", icon: ShieldCheck, href: "/dhikr/ruqyah" },
   { title: "أحكام العبادات", detail: "أحكام فقهية موثّقة", icon: HeartHandshake, href: "/ibadah" },
+  { title: "أسماء الله الحسنى", detail: "معانيها وأدلتها", icon: Star, href: "/asma" },
   { title: "فضائل الأعمال", detail: "أعمال وما ورد في فضلها", icon: Award, href: "/fadail" },
   { title: "المحرّمات والمنهيّات", detail: "تنبيهات من الكتاب والسنة", icon: TriangleAlert, href: "/tanbihat" },
   { title: "الدروس الأسبوعية", detail: "جدول الدروس والمحاضرات", icon: CalendarDays, href: "/announcements", wide: true },
@@ -41,11 +43,12 @@ const services = [
 ] as const;
 
 /** Grid classes for each card: below lg (2 a row) the "wide" card comes first across the full row,
- * and an odd last card of the rest spans the row too. On large screens all sit 5 a row in order. */
+ * and an odd last card of the rest spans the row too. On large screens all sit 6 a row in order,
+ * with the "wide" card taking two places. */
 const narrowCount = services.filter((service) => !("wide" in service)).length;
 const lastNarrow = services.findLastIndex((service) => !("wide" in service));
 function serviceSpan(service: (typeof services)[number], index: number) {
-  if ("wide" in service) return "order-first col-span-2 lg:order-none lg:col-span-1";
+  if ("wide" in service) return "order-first col-span-2 lg:order-none";
   return index === lastNarrow && narrowCount % 2 === 1 ? "col-span-2 lg:col-span-1" : "";
 }
 
@@ -86,8 +89,8 @@ export default async function Home() {
         {/* Services */}
         <section className="mx-auto max-w-7xl px-5 lg:px-10">
           <SectionHeading badge="خدمات المسجد" icon={LayoutGrid} title="كل ما تحتاجه في مكان واحد" description="الأذكار والرقية والأحكام والدروس الأسبوعية، والسبحة واتجاه القبلة" />
-          {/* 2 cards a row on phones and tablets (see serviceSpan), 5 on large screens. */}
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-5">
+          {/* 2 cards a row on phones and tablets (see serviceSpan), 6 on large screens. */}
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-6">
             {services.map((service, index) => {
               const { title, detail, icon: Icon, href } = service;
               const featured = "wide" in service;

@@ -45,7 +45,7 @@ export default async function SearchPage({ searchParams }: Props) {
         <SearchBar key={`bar|${query}|${section}`} sections={sections} defaultQuery={query} defaultSection={section} />
 
         {words.length === 0 ? (
-          <p className="mt-10 text-center text-sm text-[var(--muted)]">اكتب كلمة من حرفين على الأقل للبحث في المرئيات والأحكام والأذكار وفضائل الأعمال والتنبيهات والإعلانات ونبذة المسجد.</p>
+          <p className="mt-10 text-center text-sm text-[var(--muted)]">اكتب كلمة من حرفين على الأقل للبحث في المرئيات والأحكام والأذكار وأسماء الله الحسنى وفضائل الأعمال والتنبيهات والإعلانات ونبذة المسجد.</p>
         ) : (
           <Suspense key={`results|${query}|${section}`} fallback={<ResultsSkeleton />}>
             <Results query={query} words={words} section={section} />

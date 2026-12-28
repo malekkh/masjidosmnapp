@@ -7,7 +7,7 @@ import { BOOKS, chapterSummary, getChapters, type BookSlug } from "@/lib/books";
 
 /** The first page of a text from content/: its title and the list of chapters. */
 export default function BookPage({ book, icon: Icon }: { book: BookSlug; icon: LucideIcon }) {
-  const { title, description, searchHint } = BOOKS[book];
+  const { title, description, searchHint, unit } = BOOKS[book];
   const chapters = getChapters(book).map((chapter) => ({ number: chapter.number, title: chapter.title, summary: chapterSummary(chapter) }));
 
   return (
@@ -21,7 +21,7 @@ export default function BookPage({ book, icon: Icon }: { book: BookSlug; icon: L
           <Icon className="mx-auto text-[var(--emerald)]" size={40} />
           <h1 className="mt-4 text-2xl font-black leading-[1.6] text-[var(--emerald-deep)] sm:text-4xl">{title}</h1>
           <p className="mt-2 text-sm text-[var(--muted)] sm:text-base">{description}</p>
-          <p className="mt-3 text-xs font-bold text-[var(--amber)]">{chapters.length.toLocaleString("ar-LB")} {chapters.length > 99 ? "باب" : "بابًا"}</p>
+          <p className="mt-3 text-xs font-bold text-[var(--amber)]">{chapters.length.toLocaleString("ar-LB")} {unit.counted}</p>
         </header>
         <ChapterList base={`/${book}`} label={title} hint={searchHint} chapters={chapters} />
       </div>

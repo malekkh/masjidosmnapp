@@ -5,31 +5,60 @@ import path from "node:path";
 // Texts that live in Markdown files under content/, not in the database.
 // To change one, edit its file and deploy.
 
+type Book = {
+  file: string;
+  title: string;
+  description: string;
+  searchHint: string;
+  /** What one chapter is called: "الباب ٣", "٩٩ بابًا". */
+  unit: { the: string; counted: string };
+  /** The explanations are the main text, not side notes to the quotes. */
+  prose?: boolean;
+};
+
+const bab = { the: "الباب", counted: "بابًا" };
+
 export const BOOKS = {
+  asma: {
+    file: "asma_allah_alhusna.md",
+    title: "أسماء الله الحسنى",
+    description: "معاني أسماء الله الحسنى وأدلتها من القرآن الكريم والسنة النبوية",
+    searchHint: "ابحث عن اسم أو معنى، مثل: الرحيم",
+    unit: { the: "الاسم", counted: "اسمًا" },
+    prose: true,
+  },
   fadail: {
     file: "fadail_alaamal.md",
     title: "فضائل الأعمال",
     description: "أعمال صالحة وما ورد في فضلها من الأحاديث النبوية",
     searchHint: "ابحث عن عمل، مثل: الصدقة",
+    unit: bab,
   },
   tanbihat: {
     file: "tanbihat.md",
     title: "تنبيهات على المحرّمات والمنهيّات",
     description: "ذنوب ومخالفات ورد التحذير منها في القرآن الكريم والسنة النبوية",
     searchHint: "ابحث عن تنبيه، مثل: الغيبة",
+    unit: bab,
   },
-} as const;
+} satisfies Record<string, Book>;
 
 export type BookSlug = keyof typeof BOOKS;
 export const BOOK_SLUGS = Object.keys(BOOKS) as BookSlug[];
 
 export type Block =
   | { kind: "virtue"; text: string }
-  /** A verse or hadith, with where it comes from. */
+  /** A verse or hadith, with where it comes from ("" when the file gives no source). */
   | { kind: "quote"; text: string; source: string }
-  | { kind: "note"; label?: string; text: string; items: string[] };
+  /** May hold **bold** words. */
+  | { kind: "note"; text: string; items: string[] };
 
 export type Chapter = { number: number; title: string; blocks: Block[] };
+
+/** Without the ** around bold words. */
+function plain(text: string) {
+  return text.replace(/\*\*([^*]+)\*\*/g, "$1");
+}
 
 /** Throws on any line it doesn't recognize, so a formatting slip is noticed instead of dropping text. */
 function parse(file: string, markdown: string): Chapter[] {
@@ -53,7 +82,14 @@ function parse(file: string, markdown: string): Chapter[] {
 
     const chapter = chapters.at(-1);
     if (!chapter) return; // the title and table of contents, which the site builds itself
-    if (!line || line === ">" || line === "---" || line === "<!-- -->" || line === "</div>" || /^<a id="p\d+"><\/a>$/.test(line)) return;
+    if (!line || line === ">" || line === "---" || line === "</div>" || /^<a id="p\d+"><\/a>$/.test(line)) return;
+
+    // Separates two quotes in a row; the first may then have no source.
+    if (line === "<!-- -->") {
+      if (quote !== null) chapter.blocks.push({ kind: "quote", text: quote, source: "" });
+      quote = null;
+      return;
+    }
 
     const source = line.match(/^> — \*(.+)\*$/);
     if (source) {
@@ -74,16 +110,11 @@ function parse(file: string, markdown: string): Chapter[] {
       chapter.blocks.push({ kind: "virtue", text: virtue[1] });
       return;
     }
-    if (line.startsWith("- ")) {
-      const note = chapter.blocks.at(-1);
-      if (note?.kind !== "note") return fail("a list without an introduction");
-      note.items.push(line.slice(2));
-      return;
-    }
-    const labelled = line.match(/^\*\*([^*]+)\*\* (.+)$/);
-    const text = labelled ? labelled[2] : line;
-    if (/[*<>#[\]`]/.test(text)) fail("unexpected formatting");
-    chapter.blocks.push({ kind: "note", label: labelled?.[1], text, items: [] });
+    const text = line.replace(/^- /, "");
+    if (/[*<>#[\]`]/.test(plain(text))) fail("unexpected formatting");
+    const last = chapter.blocks.at(-1);
+    if (line.startsWith("- ") && last?.kind === "note") last.items.push(text);
+    else chapter.blocks.push({ kind: "note", text, items: [] });
   });
 
   if (quote !== null) throw new Error(`${file}: the last quote has no source`);
@@ -106,13 +137,13 @@ export function getChapters(book: BookSlug): Chapter[] {
 export function chapterSummary({ blocks }: Chapter) {
   const virtues = blocks.flatMap((block) => (block.kind === "virtue" ? [block.text] : []));
   if (virtues.length > 0) return virtues.join("، ");
-  return blocks[0]?.kind === "note" ? blocks[0].text : "";
+  return blocks[0]?.kind === "note" ? plain(blocks[0].text) : "";
 }
 
 export function chapterText(chapter: Chapter) {
   const parts = chapter.blocks.map((block) => {
     if (block.kind === "quote") return `${block.text} ${block.source}`;
-    return block.kind === "note" ? [block.label, block.text, ...block.items].filter(Boolean).join(" ") : block.text;
+    return block.kind === "note" ? plain([block.text, ...block.items].join(" ")) : block.text;
   });
   return [chapter.title, ...parts].join(" ");
 }

@@ -47,7 +47,7 @@ export default function ChapterList({ base, label, hint, chapters }: Props) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <strong className="block text-base leading-8 text-[var(--emerald-deep)] group-hover:text-[var(--emerald)]">{title}</strong>
-                  {summary && <small className="mt-0.5 block text-sm leading-7 text-[var(--muted)]">{summary}</small>}
+                  {summary && <small className="mt-0.5 line-clamp-2 text-sm leading-7 text-[var(--muted)]">{summary}</small>}
                 </span>
                 <ChevronLeft size={18} className="mt-2 shrink-0 text-[var(--muted)]" />
               </Link>
