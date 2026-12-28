@@ -4,7 +4,7 @@ Last updated: 2026-12-27
 
 **Branch:** `migrate-off-supabase`. Everything below is committed and pushed (latest: `e4ed1d7`).
 **Plan changed (2026-12-28):** the site stays on Vercel (free) with the database on Neon (free) instead of a VPS. Steps: `docs/DEPLOY-VERCEL.md`. The VPS notes below are kept as an alternative.
-**Do not merge into `main` until the Vercel preview has been tested:** Vercel deploys `main`.
+**Live since 2026-12-28** at https://masjidosmnapp.vercel.app: Vercel deploys every push to `main`. Apply new migrations to Neon before pushing.
 
 ## 1. Move from Vercel + Supabase to a self-hosted VPS: DONE (code), not yet deployed
 
@@ -56,8 +56,9 @@ Last updated: 2026-12-27
 - **مسارات الدعوة والعلم**: the media section cards (label only, no big title), then the stats "بالأرقام".
 
 **Media (videos)**: migration `0002_media.sql`.
-- Sections (`media_sections`) and items (`media_items`) store the **YouTube id** plus metadata, never video files.
-- Pages are `/media`, `/media/[section]` and `/media/[section]/[id]` (click-to-load youtube-nocookie player). The watch page no longer overflows on phones.
+- Sections (`media_sections`) and items (`media_items`) store a link plus metadata, never video files.
+- Videos and reels can come from **YouTube, TikTok, Instagram, Facebook or X** (played in the site), or any other site (a button opens it there). Migration `0010_media_platforms.sql`; link handling is in `src/lib/video.ts`, and `src/lib/resolve-video-link.ts` follows the apps' share links when saving.
+- Pages are `/media`, `/media/[section]` and `/media/[section]/[id]` (click-to-load player). The watch page no longer overflows on phones.
 - Admins manage sections and videos at `/dashboard/media`.
 
 **Announcements and weekly lessons** (migration `0008_lesson_notes_announcement_timing.sql`)
@@ -109,4 +110,6 @@ Last updated: 2026-12-27
 - [ ] Verify the ruqyah verse references, the mosque coordinates for the qibla page, and the "إزهاق النفوس" change.
 - [ ] Provide the text of "تنبيهين مهمين في أحكام الصيد", or hide it.
 - [ ] Add real videos through `/dashboard/media`.
-- [ ] Neon is created and filled (2026-12-28). Test the preview (`docs/DEPLOY-VERCEL.md`), then merge into `main`.
+- [x] Live on Vercel + Neon (2026-12-28).
+- [ ] Around 2027-01-04: remove Supabase and its variables in Vercel.
+- [ ] Install the PostgreSQL 18 command line tools, then take the first Neon backup with `npm run db:backup`.

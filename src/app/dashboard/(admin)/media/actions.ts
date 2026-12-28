@@ -4,16 +4,17 @@ import { revalidatePath } from "next/cache";
 import { isMediaIcon } from "@/components/media/MediaIcon";
 import { getProfileWithRole } from "@/lib/auth";
 import { sql } from "@/lib/db";
+import { resolveVideoLink } from "@/lib/resolve-video-link";
 import { isUuid } from "@/lib/uuid";
-import { parseDuration, parseYouTubeId } from "@/lib/youtube";
+import type { VideoSource } from "@/lib/video";
+import { parseDuration } from "@/lib/youtube";
 
 export type MediaActionState = { error?: string; success?: boolean; savedAt?: number };
 
 const ADMIN_ONLY = "هذا الإجراء متاح للمسؤول فقط.";
 
-type MediaInput = {
+type MediaInput = VideoSource & {
   section_id: string;
-  youtube_id: string;
   title: string;
   speaker: string | null;
   description: string | null;
@@ -22,14 +23,11 @@ type MediaInput = {
   published: boolean;
 };
 
-function readMedia(formData: FormData): MediaInput | { error: string } {
+async function readMedia(formData: FormData): Promise<MediaInput | { error: string }> {
   const text = (name: string) => String(formData.get(name) ?? "").trim();
 
   const sectionId = text("sectionId");
   if (!isUuid(sectionId)) return { error: "يرجى اختيار القسم." };
-
-  const youtubeId = parseYouTubeId(text("youtubeUrl"));
-  if (!youtubeId) return { error: "رابط يوتيوب غير صالح. الصق رابط الفيديو كما يظهر في المتصفح أو من زر المشاركة." };
 
   const title = text("title");
   if (title.length < 3 || title.length > 200) return { error: "يرجى إدخال عنوان بين 3 و200 حرف." };
@@ -41,9 +39,13 @@ function readMedia(formData: FormData): MediaInput | { error: string } {
   const recordedOn = text("recordedOn");
   if (recordedOn && !/^\d{4}-\d{2}-\d{2}$/.test(recordedOn)) return { error: "التاريخ غير صحيح." };
 
+  // Last: a share link has to be looked up on its platform first.
+  const video = await resolveVideoLink(text("videoUrl"));
+  if (!video) return { error: "رابط الفيديو غير صالح. الصق رابط الفيديو كما يظهر في المتصفح أو من زر المشاركة." };
+
   return {
+    ...video,
     section_id: sectionId,
-    youtube_id: youtubeId,
     title,
     speaker: text("speaker") || null,
     description: text("description") || null,
@@ -67,7 +69,7 @@ export async function createMedia(_prev: MediaActionState, formData: FormData): 
   const profile = await getProfileWithRole("admin");
   if (!profile) return { error: ADMIN_ONLY };
 
-  const input = readMedia(formData);
+  const input = await readMedia(formData);
   if ("error" in input) return input;
 
   try {
@@ -85,7 +87,7 @@ export async function updateMedia(_prev: MediaActionState, formData: FormData): 
 
   const id = String(formData.get("id") ?? "");
   if (!isUuid(id)) return { error: "معرّف المادة غير صالح." };
-  const input = readMedia(formData);
+  const input = await readMedia(formData);
   if ("error" in input) return input;
 
   try {

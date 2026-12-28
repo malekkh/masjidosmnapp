@@ -64,13 +64,23 @@ DATABASE_URL="$(node --env-file=.env.local -p 'process.env.NEON_DIRECT_URL.trim(
 
 ## Backups
 
-Neon's free plan can only go back 6 hours, so take a dump every week or so, and before any migration.
-`pg_dump` must be version 18 or newer, like the server (install PostgreSQL 18's command line tools;
-the local PostgreSQL 17 can stay):
+Neon's free plan can only go back 6 hours, so take a backup every week or so, and before any migration:
 
 ```bash
-"/c/Program Files/PostgreSQL/18/bin/pg_dump" "$(node --env-file=.env.local -p 'process.env.NEON_DIRECT_URL.trim()')" \
-  -Fc --no-owner --no-acl -f "backups/neon_$(date +%F).dump"
+npm run db:backup
+```
+
+It saves a dated file in `backups/` (not in git). Copy it somewhere other than this computer too.
+
+**One-time setup:** the PostgreSQL 18 tools, because Neon runs version 18. Download the PostgreSQL 18 installer from
+<https://www.postgresql.org/download/windows/> and, under "Select Components", tick only **Command Line Tools**.
+The local PostgreSQL 17 stays as it is.
+
+**Restoring** into a new, empty database (use its direct connection string):
+
+```bash
+"/c/Program Files/PostgreSQL/18/bin/pg_restore" --no-owner --no-acl --exit-on-error --single-transaction \
+  -d "CONNECTION_STRING" backups/neon_YYYY-MM-DD_HHMMSS.dump
 ```
 
 ## Free plan limits

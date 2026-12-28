@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "db:migrate": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/migrate.mjs",
+    "db:backup": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/backup-neon.mjs",
     "db:import": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/import-from-supabase.mjs",
     "db:fix-content": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/apply-content-fixes.mjs",
     "db:sample": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/sample-media.mjs"

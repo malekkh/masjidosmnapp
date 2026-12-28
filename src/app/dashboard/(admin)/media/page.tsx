@@ -44,7 +44,7 @@ export default async function AdminMediaPage({ searchParams }: { searchParams: P
         </div>
       </div>
       <p className="mt-3 text-sm text-[var(--muted)]">
-        ارفع الفيديو على قناة المسجد في يوتيوب، ثم الصق رابطه هنا. يُعرض الفيديو في الموقع عبر مشغّل يوتيوب المدمج.
+        الصق رابط أي فيديو أو ريلز من يوتيوب أو تيك توك أو إنستغرام أو فيسبوك أو إكس ليُعرض داخل الموقع. الروابط من المواقع الأخرى تُفتح في موقعها الأصلي. يجب أن يكون الفيديو عامًا.
       </p>
 
       {active && <CreateMediaForm key={active.id} sections={sections} defaultSectionId={active.id} />}

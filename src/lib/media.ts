@@ -23,7 +23,7 @@ export const getMediaSection = cache(async (slug: string): Promise<MediaSection 
 export async function getLatestMediaBySection(limit: number): Promise<Map<string, MediaItem[]>> {
   const sql = await db();
   const rows = await sql<MediaItem[]>`
-    select id, section_id, title, description, speaker, youtube_id, duration_seconds,
+    select id, section_id, title, description, speaker, platform, youtube_id, video_url, is_vertical, duration_seconds,
            recorded_at, published, created_by, created_at, updated_at
     from (
       select *, row_number() over (

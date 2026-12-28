@@ -1,15 +1,14 @@
 "use client";
 
 import { useActionState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown, ExternalLink, Trash2 } from "lucide-react";
 import { deleteMedia, updateMedia, type MediaActionState } from "@/app/dashboard/(admin)/media/actions";
 import SubmitButton from "@/components/SubmitButton";
 import { useActionForm } from "@/components/useActionForm";
+import VideoThumbnail from "@/components/media/VideoThumbnail";
 import MediaFields from "@/components/media/admin/MediaFields";
 import type { MediaItem, MediaSection } from "@/lib/types";
-import { youtubeThumbnailUrl } from "@/lib/youtube";
 
 const initialState: MediaActionState = {};
 
@@ -22,7 +21,7 @@ export default function MediaItemForm({ item, sections }: { item: MediaItem; sec
     <details className="group rounded-2xl bg-white">
       <summary className="flex cursor-pointer list-none items-center gap-4 p-4 [&::-webkit-details-marker]:hidden">
         <span className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-lg bg-[var(--tint)]">
-          <Image src={youtubeThumbnailUrl(item.youtube_id)} alt="" fill sizes="112px" className="object-cover" />
+          <VideoThumbnail video={item} sizes="112px" />
         </span>
         <span className="min-w-0 flex-1">
           <span className={`text-xs font-bold ${item.published ? "text-[var(--emerald)]" : "text-[var(--muted)]"}`}>

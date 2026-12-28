@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import VideoThumbnail from "@/components/media/VideoThumbnail";
 import type { MediaItem, MediaSection } from "@/lib/types";
-import { formatDuration, parseYouTubeId, youtubeThumbnailUrl, youtubeWatchUrl } from "@/lib/youtube";
+import { isShortLink, parseVideoLink, PLATFORM_NAMES, videoPageUrl } from "@/lib/video";
+import { formatDuration } from "@/lib/youtube";
 
 const inputClass = "mt-2 w-full rounded-xl border border-[var(--line)] p-3 font-normal outline-none focus:border-[var(--emerald)]";
 const labelClass = "text-sm font-bold text-[var(--emerald-deep)]";
@@ -11,19 +12,20 @@ const labelClass = "text-sm font-bold text-[var(--emerald-deep)]";
 type Props = { sections: MediaSection[]; item?: MediaItem; defaultSectionId?: string };
 
 export default function MediaFields({ sections, item, defaultSectionId }: Props) {
-  const [url, setUrl] = useState(item ? youtubeWatchUrl(item.youtube_id) : "");
-  const videoId = parseYouTubeId(url);
+  const [url, setUrl] = useState(item ? videoPageUrl(item) : "");
+  const video = parseVideoLink(url);
+  const short = isShortLink(url);
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <label className={`${labelClass} sm:col-span-2`}>
-        رابط الفيديو على يوتيوب
+        رابط الفيديو <span className="font-normal text-[var(--muted)]">(يوتيوب، تيك توك، إنستغرام، فيسبوك، إكس أو أي موقع آخر)</span>
         <input
           required
-          name="youtubeUrl"
+          name="videoUrl"
           dir="ltr"
           inputMode="url"
-          placeholder="https://www.youtube.com/watch?v=..."
+          placeholder="https://..."
           value={url}
           onChange={(event) => setUrl(event.target.value)}
           className={`${inputClass} text-left`}
@@ -32,15 +34,21 @@ export default function MediaFields({ sections, item, defaultSectionId }: Props)
 
       {url && (
         <div className="sm:col-span-2">
-          {videoId ? (
+          {video ? (
             <div className="flex items-center gap-3 rounded-xl bg-[var(--tint-soft)] p-2">
               <span className="relative aspect-video w-32 shrink-0 overflow-hidden rounded-lg">
-                <Image src={youtubeThumbnailUrl(videoId)} alt="" fill sizes="128px" className="object-cover" />
+                <VideoThumbnail video={video} sizes="128px" />
               </span>
-              <span className="text-xs font-bold text-[var(--emerald)]">✓ تم التعرّف على الفيديو</span>
+              <span className="text-xs font-bold text-[var(--emerald)]">
+                {short
+                  ? "✓ رابط مشاركة: سيتم التعرّف على الفيديو عند الحفظ"
+                  : video.platform === "other"
+                    ? "سيُفتح هذا الرابط في موقعه الأصلي، ولن يُعرض داخل الموقع."
+                    : `✓ تم التعرّف على الفيديو (${PLATFORM_NAMES[video.platform]})`}
+              </span>
             </div>
           ) : (
-            <p className="text-xs font-bold text-red-600">لم يتم التعرّف على رابط يوتيوب صالح.</p>
+            <p className="text-xs font-bold text-red-600">هذا ليس رابط فيديو صالحًا.</p>
           )}
         </div>
       )}

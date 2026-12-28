@@ -56,7 +56,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </SubmitButton>
         </form>
       </aside>
-      <div className="flex-1 px-5 py-10 lg:px-10">{children}</div>
+      <div className="min-w-0 flex-1 px-5 py-10 lg:px-10">{children}</div>
     </div>
   );
 }

@@ -6,11 +6,12 @@ import CopyLinkButton from "@/components/CopyLinkButton";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import MediaTitleLink from "@/components/media/MediaTitleLink";
-import YouTubePlayer from "@/components/media/YouTubePlayer";
+import VideoPlayer from "@/components/media/VideoPlayer";
 import { formatArabicDate } from "@/lib/format";
 import { getMediaItem, getMediaSection, getRelatedMedia } from "@/lib/media";
 import { isUuid } from "@/lib/uuid";
-import { formatDuration, youtubeThumbnailUrl, youtubeWatchUrl } from "@/lib/youtube";
+import { PLATFORM_NAMES, videoPageUrl, videoThumbnailUrl } from "@/lib/video";
+import { formatDuration } from "@/lib/youtube";
 
 type Props = { params: Promise<{ section: string; id: string }> };
 
@@ -26,10 +27,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { section, id } = await params;
   const data = await load(section, id);
   if (!data) return {};
+  const thumbnail = videoThumbnailUrl(data.item);
   return {
     title: `${data.item.title} | ${data.section.name}`,
     description: data.item.description?.slice(0, 160) ?? data.section.description ?? undefined,
-    openGraph: { images: [youtubeThumbnailUrl(data.item.youtube_id)] },
+    openGraph: thumbnail ? { images: [thumbnail] } : undefined,
   };
 }
 
@@ -52,7 +54,7 @@ export default async function MediaWatchPage({ params }: Props) {
 
         <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
           <article>
-            <YouTubePlayer videoId={item.youtube_id} title={item.title} />
+            <VideoPlayer video={item} title={item.title} />
 
             <h1 className="mt-6 text-2xl font-bold leading-10 text-[var(--emerald-deep)] sm:text-3xl sm:leading-[1.5]">
               {item.title}
@@ -89,12 +91,12 @@ export default async function MediaWatchPage({ params }: Props) {
                 className="flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-white px-4 py-2 text-sm font-bold text-[var(--muted)] hover:text-[var(--emerald)]"
               />
               <a
-                href={youtubeWatchUrl(item.youtube_id)}
+                href={videoPageUrl(item)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-white px-4 py-2 text-sm font-bold text-[var(--muted)] hover:text-[var(--emerald)]"
               >
-                <ExternalLink size={15} /> مشاهدة على يوتيوب
+                <ExternalLink size={15} /> مشاهدة على {PLATFORM_NAMES[item.platform]}
               </a>
             </div>
           </article>

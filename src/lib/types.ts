@@ -101,7 +101,11 @@ export type MediaItem = {
   title: string;
   description: string | null;
   speaker: string | null;
-  youtube_id: string;
+  platform: "youtube" | "tiktok" | "instagram" | "facebook" | "x" | "other";
+  /** Set for YouTube videos only; the others have video_url. */
+  youtube_id: string | null;
+  video_url: string | null;
+  is_vertical: boolean;
   duration_seconds: number | null;
   recorded_at: string | null;
   published: boolean;
