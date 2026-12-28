@@ -9,8 +9,9 @@ const TIMESTAMP_OIDS = [1184]; // timestamptz (the only timestamp type in the sc
 function createSql() {
   // postgres() connects lazily, so a missing DATABASE_URL only fails at the first query.
   return postgres(process.env.DATABASE_URL ?? "", {
-    max: 10,
-    idle_timeout: 30,
+    // Small and short-lived: on Vercel every instance has its own pool, and Neon's pooler sits behind them.
+    max: 5,
+    idle_timeout: 10,
     types: {
       // Read-only override; Dates sent as parameters are typed by the server (postgres.js v4).
       isoTimestamp: {

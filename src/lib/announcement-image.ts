@@ -1,6 +1,6 @@
 import "server-only";
 import sharp from "sharp";
-import { MAX_IMAGE_BYTES } from "@/lib/constants";
+import { MAX_UPLOAD_BYTES } from "@/lib/constants";
 
 const FORMATS = new Set(["jpeg", "png", "webp"]);
 
@@ -11,7 +11,7 @@ export type ProcessedImage = { data: Buffer; width: number; height: number };
  * proves the file really is an image and drops metadata such as the photo's GPS position.
  */
 export async function processAnnouncementImage(file: File): Promise<ProcessedImage | { error: string }> {
-  if (file.size > MAX_IMAGE_BYTES) return { error: "حجم الصورة أكبر من 8 ميغابايت." };
+  if (file.size > MAX_UPLOAD_BYTES) return { error: "حجم الصورة أكبر من 4 ميغابايت." };
 
   const invalid = { error: "تعذّرت قراءة الصورة. استخدم صورة بصيغة JPG أو PNG أو WebP." };
   try {

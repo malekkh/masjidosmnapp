@@ -1,8 +1,8 @@
 # Database
 
 PostgreSQL 17. The schema lives in `migrations/`. `npm run db:migrate` applies each file once,
-in filename order, and records it in the `schema_migrations` table. In production the app
-container runs it on every start.
+in filename order, and records it in the `schema_migrations` table. On Neon it is run by hand
+(see [docs/DEPLOY-VERCEL.md](../docs/DEPLOY-VERCEL.md)); the VPS container runs it on every start.
 
 **Changing the schema:** add a new file such as `0002_add_lectures.sql`. Never edit a file
 that has already been applied.

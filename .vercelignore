@@ -1,0 +1,14 @@
+# Used instead of .gitignore when deploying with the Vercel CLI: never upload secrets or database dumps.
+.env
+.env.*
+!.env.example
+/backups
+/node_modules
+/.next
+/.venv
+/.claude
+*.pem
+*.dump
+*.tsbuildinfo
+/.github
+/.vscode

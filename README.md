@@ -1,6 +1,6 @@
 # Masjid Osman bin Affan app
 
-Next.js 16 + PostgreSQL, self-hosted on a single VPS.
+Next.js 16 on Vercel + PostgreSQL on Neon.
 
 ## Running it locally
 
@@ -22,4 +22,5 @@ To work with the real data, see "Local development" in [db/README.md](db/README.
 
 ## Deploying
 
-See [docs/DEPLOY.md](docs/DEPLOY.md): OVH VPS setup, importing from Supabase, backups, and the monthly checklist.
+See [docs/DEPLOY-VERCEL.md](docs/DEPLOY-VERCEL.md): Vercel + Neon setup, copying the data, migrations and backups.
+[docs/DEPLOY.md](docs/DEPLOY.md) covers the self-hosted VPS alternative.

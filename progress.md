@@ -3,7 +3,8 @@
 Last updated: 2026-12-27
 
 **Branch:** `migrate-off-supabase`. Everything below is committed and pushed (latest: `e4ed1d7`).
-**Do not merge into `main` until the VPS is live:** Vercel deploys `main` and has no database for the new code.
+**Plan changed (2026-12-28):** the site stays on Vercel (free) with the database on Neon (free) instead of a VPS. Steps: `docs/DEPLOY-VERCEL.md`. The VPS notes below are kept as an alternative.
+**Do not merge into `main` until the Vercel preview has been tested:** Vercel deploys `main`.
 
 ## 1. Move from Vercel + Supabase to a self-hosted VPS: DONE (code), not yet deployed
 
@@ -108,5 +109,4 @@ Last updated: 2026-12-27
 - [ ] Verify the ruqyah verse references, the mosque coordinates for the qibla page, and the "إزهاق النفوس" change.
 - [ ] Provide the text of "تنبيهين مهمين في أحكام الصيد", or hide it.
 - [ ] Add real videos through `/dashboard/media`.
-- [ ] Choose and buy the server (OVH VPS-2, or Netcup/Hetzner), then update `docs/DEPLOY.md` for the two-app setup.
-- [ ] Deploy (`docs/DEPLOY.md`), then merge into `main`.
+- [ ] Neon is created and filled (2026-12-28). Test the preview (`docs/DEPLOY-VERCEL.md`), then merge into `main`.

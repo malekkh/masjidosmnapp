@@ -21,5 +21,11 @@ export const PRAYER_TIMES_TUNE = "0,8,1,3,1,5,0,3,0";
 
 export const PRAYER_TIMES_SOURCE_NAME = "دار الفتوى اللبنانية";
 
-/** Largest announcement poster an admin can upload. Keep below serverActions.bodySizeLimit in next.config.ts. */
+/** Largest announcement poster an admin can choose. */
 export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+
+/**
+ * Largest poster sent to the server; the browser shrinks bigger ones first (PosterField).
+ * Vercel rejects requests over 4.5 MB, so keep this below that and serverActions.bodySizeLimit.
+ */
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
