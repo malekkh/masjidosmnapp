@@ -1,0 +1,118 @@
+import "server-only";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+// Texts that live in Markdown files under content/, not in the database.
+// To change one, edit its file and deploy.
+
+export const BOOKS = {
+  fadail: {
+    file: "fadail_alaamal.md",
+    title: "فضائل الأعمال",
+    description: "أعمال صالحة وما ورد في فضلها من الأحاديث النبوية",
+    searchHint: "ابحث عن عمل، مثل: الصدقة",
+  },
+  tanbihat: {
+    file: "tanbihat.md",
+    title: "تنبيهات على المحرّمات والمنهيّات",
+    description: "ذنوب ومخالفات ورد التحذير منها في القرآن الكريم والسنة النبوية",
+    searchHint: "ابحث عن تنبيه، مثل: الغيبة",
+  },
+} as const;
+
+export type BookSlug = keyof typeof BOOKS;
+export const BOOK_SLUGS = Object.keys(BOOKS) as BookSlug[];
+
+export type Block =
+  | { kind: "virtue"; text: string }
+  /** A verse or hadith, with where it comes from. */
+  | { kind: "quote"; text: string; source: string }
+  | { kind: "note"; label?: string; text: string; items: string[] };
+
+export type Chapter = { number: number; title: string; blocks: Block[] };
+
+/** Throws on any line it doesn't recognize, so a formatting slip is noticed instead of dropping text. */
+function parse(file: string, markdown: string): Chapter[] {
+  const chapters: Chapter[] = [];
+  let quote: string | null = null; // a verse or hadith whose source line hasn't come yet
+
+  markdown.split(/\r?\n/).forEach((raw, index) => {
+    const line = raw.trim();
+    const fail = (reason: string) => {
+      throw new Error(`${file}, line ${index + 1}: ${reason}`);
+    };
+
+    const heading = line.match(/^## (\d+)\. (.+)$/);
+    if (heading) {
+      if (quote !== null) fail("the quote before this chapter has no source");
+      const number = Number(heading[1]);
+      if (number !== chapters.length + 1) fail(`expected chapter ${chapters.length + 1}`);
+      chapters.push({ number, title: heading[2], blocks: [] });
+      return;
+    }
+
+    const chapter = chapters.at(-1);
+    if (!chapter) return; // the title and table of contents, which the site builds itself
+    if (!line || line === ">" || line === "---" || line === "<!-- -->" || line === "</div>" || /^<a id="p\d+"><\/a>$/.test(line)) return;
+
+    const source = line.match(/^> — \*(.+)\*$/);
+    if (source) {
+      if (quote === null) return fail("a source without a quote");
+      chapter.blocks.push({ kind: "quote", text: quote, source: source[1] });
+      quote = null;
+      return;
+    }
+    if (line.startsWith("> ")) {
+      if (quote !== null) fail("the quote before this line has no source");
+      quote = line.slice(2);
+      return;
+    }
+    if (quote !== null) fail("the quote before this line has no source");
+
+    const virtue = line.match(/^(?:- )?\*\*([^*]+)\*\*$/);
+    if (virtue) {
+      chapter.blocks.push({ kind: "virtue", text: virtue[1] });
+      return;
+    }
+    if (line.startsWith("- ")) {
+      const note = chapter.blocks.at(-1);
+      if (note?.kind !== "note") return fail("a list without an introduction");
+      note.items.push(line.slice(2));
+      return;
+    }
+    const labelled = line.match(/^\*\*([^*]+)\*\* (.+)$/);
+    const text = labelled ? labelled[2] : line;
+    if (/[*<>#[\]`]/.test(text)) fail("unexpected formatting");
+    chapter.blocks.push({ kind: "note", label: labelled?.[1], text, items: [] });
+  });
+
+  if (quote !== null) throw new Error(`${file}: the last quote has no source`);
+  return chapters;
+}
+
+const cache = new Map<BookSlug, Chapter[]>();
+
+export function getChapters(book: BookSlug): Chapter[] {
+  const cached = cache.get(book);
+  if (cached) return cached;
+  const { file } = BOOKS[book];
+  const chapters = parse(file, readFileSync(path.join(process.cwd(), "content", file), "utf8"));
+  // In development the file is read again each time, so edits show on refresh.
+  if (process.env.NODE_ENV === "production") cache.set(book, chapters);
+  return chapters;
+}
+
+/** One line under the title: what the deed earns, or else the explanation the chapter opens with. */
+export function chapterSummary({ blocks }: Chapter) {
+  const virtues = blocks.flatMap((block) => (block.kind === "virtue" ? [block.text] : []));
+  if (virtues.length > 0) return virtues.join("، ");
+  return blocks[0]?.kind === "note" ? blocks[0].text : "";
+}
+
+export function chapterText(chapter: Chapter) {
+  const parts = chapter.blocks.map((block) => {
+    if (block.kind === "quote") return `${block.text} ${block.source}`;
+    return block.kind === "note" ? [block.label, block.text, ...block.items].filter(Boolean).join(" ") : block.text;
+  });
+  return [chapter.title, ...parts].join(" ");
+}

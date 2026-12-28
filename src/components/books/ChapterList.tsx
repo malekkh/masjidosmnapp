@@ -7,8 +7,10 @@ import { normalizeArabic } from "@/lib/arabic";
 
 type Entry = { number: number; title: string; summary: string };
 
-/** The chapters, with a box that filters them by title and virtue while typing. */
-export default function FadailList({ chapters }: { chapters: Entry[] }) {
+type Props = { base: string; label: string; hint: string; chapters: Entry[] };
+
+/** The chapters, with a box that filters them by title and summary while typing. */
+export default function ChapterList({ base, label, hint, chapters }: Props) {
   const [query, setQuery] = useState("");
   const words = normalizeArabic(query).split(/\s+/).filter(Boolean);
   const shown = chapters.filter(({ number, title, summary }) => {
@@ -24,8 +26,8 @@ export default function FadailList({ chapters }: { chapters: Entry[] }) {
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          aria-label="ابحث في فضائل الأعمال"
-          placeholder="ابحث عن عمل، مثل: الصدقة"
+          aria-label={`ابحث في ${label}`}
+          placeholder={hint}
           className="w-full bg-transparent text-base leading-8 text-[var(--emerald-deep)] outline-none placeholder:text-sm placeholder:text-[var(--muted)]"
         />
       </label>
@@ -37,7 +39,7 @@ export default function FadailList({ chapters }: { chapters: Entry[] }) {
           {shown.map(({ number, title, summary }) => (
             <li key={number}>
               <Link
-                href={`/fadail/${number}`}
+                href={`${base}/${number}`}
                 className="group flex h-full items-start gap-3 rounded-2xl border border-[var(--line)] bg-white p-4 shadow-sm transition-shadow hover:shadow-md"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--tint)] text-sm font-bold text-[var(--emerald)]">
@@ -45,7 +47,7 @@ export default function FadailList({ chapters }: { chapters: Entry[] }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <strong className="block text-base leading-8 text-[var(--emerald-deep)] group-hover:text-[var(--emerald)]">{title}</strong>
-                  <small className="mt-0.5 block text-sm leading-7 text-[var(--muted)]">{summary}</small>
+                  {summary && <small className="mt-0.5 block text-sm leading-7 text-[var(--muted)]">{summary}</small>}
                 </span>
                 <ChevronLeft size={18} className="mt-2 shrink-0 text-[var(--muted)]" />
               </Link>

@@ -83,7 +83,7 @@ Last updated: 2026-12-27
 - **Please check:** "إزاعة النفوس" was changed to "إزهاق النفوس" (حالات يحرم فيها الصيد).
 - **Missing content:** "تنبيهين مهمين في أحكام الصيد" has only its title as its answer. It needs the real text, or should be hidden.
 
-**Fadail al-aamal** (`/fadail`, 99 chapters): not in the database. The text is `content/fadail_alaamal.md`, read by `src/lib/fadail.ts`; edit the file and deploy to change it. The build of a page fails with the line number if the format is broken.
+**Fadail al-aamal** (`/fadail`, 99 chapters) and **Tanbihat** (`/tanbihat`, 135 chapters): not in the database. The texts are `content/*.md`, read by `src/lib/books.ts`; edit the file and deploy to change one. The build fails with the line number if the format is broken.
 
 **Other pages**
 - `/tasbih`: tap counter per dhikr (33/100/no limit), saved in the visitor's browser only.

@@ -60,6 +60,7 @@ export default function SearchBar({ sections, defaultQuery, defaultSection = "",
           <option value="rulings">أحكام العبادات</option>
           <option value="adhkar">الأذكار</option>
           <option value="fadail">فضائل الأعمال</option>
+          <option value="tanbihat">المحرّمات والمنهيّات</option>
           <option value="announcements">الإعلانات والدروس</option>
           <option value="about">نبذة عن المسجد</option>
         </select>

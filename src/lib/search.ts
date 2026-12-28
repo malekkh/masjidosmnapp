@@ -4,7 +4,7 @@ import { getAdhkarCategories } from "@/lib/adhkar";
 import { NOT_OVER } from "@/lib/announcements";
 import { LETTERS_FROM, LETTERS_TO, MARKS, normalizeArabic } from "@/lib/arabic";
 import { db } from "@/lib/db";
-import { fadailSummary, fadailText, getFadail } from "@/lib/fadail";
+import { chapterSummary, chapterText, getChapters, type BookSlug } from "@/lib/books";
 import type { Announcement, MediaItem, WeeklyLesson } from "@/lib/types";
 
 /** Results shown per kind of content. */
@@ -27,13 +27,13 @@ export function searchAbout(words: string[]) {
   return [...ABOUT_PARAGRAPHS, ABOUT_CLOSING].find((text) => contains(text, words)) ?? null;
 }
 
-/** Chapters of "فضائل الأعمال"; those with a match in the title come first. */
-export function searchFadail(words: string[]) {
-  return getFadail()
-    .filter((chapter) => contains(fadailText(chapter), words))
+/** Chapters of a text from content/; those with a match in the title come first. */
+export function searchBook(book: BookSlug, words: string[]) {
+  return getChapters(book)
+    .filter((chapter) => contains(chapterText(chapter), words))
     .sort((a, b) => Number(contains(b.title, words)) - Number(contains(a.title, words)))
     .slice(0, SEARCH_LIMIT)
-    .map((chapter) => ({ number: chapter.number, title: chapter.title, summary: fadailSummary(chapter) }));
+    .map((chapter) => ({ number: chapter.number, title: chapter.title, summary: chapterSummary(chapter) }));
 }
 
 type Sql = Awaited<ReturnType<typeof db>>;
