@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Minimal self-contained server in .next/standalone, used by the Dockerfile. Vercel packages the app itself.
   output: process.env.VERCEL ? undefined : "standalone",
+  // Read from disk by src/lib/fadail.ts, so the file has to be packaged with the server code.
+  outputFileTracingIncludes: { "/*": ["content/**/*"] },
   // Dev only: lets `npm run dev` work through a Cloudflare quick tunnel
   // (cloudflared tunnel --url http://localhost:3000). No effect on production builds.
   allowedDevOrigins: ["*.trycloudflare.com"],

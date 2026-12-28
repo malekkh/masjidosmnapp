@@ -15,6 +15,7 @@ import {
   searchAdhkar,
   searchAnnouncements,
   searchDhikr,
+  searchFadail,
   searchLessons,
   searchMedia,
   searchRulings,
@@ -43,7 +44,7 @@ export default async function SearchPage({ searchParams }: Props) {
         <SearchBar key={`bar|${query}|${section}`} sections={sections} defaultQuery={query} defaultSection={section} />
 
         {words.length === 0 ? (
-          <p className="mt-10 text-center text-sm text-[var(--muted)]">اكتب كلمة من حرفين على الأقل للبحث في المرئيات والأحكام والأذكار والإعلانات ونبذة المسجد.</p>
+          <p className="mt-10 text-center text-sm text-[var(--muted)]">اكتب كلمة من حرفين على الأقل للبحث في المرئيات والأحكام والأذكار وفضائل الأعمال والإعلانات ونبذة المسجد.</p>
         ) : (
           <Suspense key={`results|${query}|${section}`} fallback={<ResultsSkeleton />}>
             <Results query={query} words={words} section={section} />
@@ -58,7 +59,7 @@ export default async function SearchPage({ searchParams }: Props) {
 async function Results({ query, words, section }: { query: string; words: string[]; section: string }) {
   const sections = await getMediaSections();
   const mediaSection = sections.find(({ slug }) => section === `media.${slug}`);
-  const known = mediaSection || ["rulings", "adhkar", "announcements", "about"].includes(section);
+  const known = mediaSection || ["rulings", "adhkar", "fadail", "announcements", "about"].includes(section);
   const wants = (kind: string) => !known || section === kind;
 
   const [media, rulings, announcements, lessons, dhikr] = await Promise.all([
@@ -69,7 +70,8 @@ async function Results({ query, words, section }: { query: string; words: string
     wants("adhkar") ? searchDhikr(words) : [],
   ]);
   const about = wants("about") ? searchAbout(words) : null;
-  const found = Boolean(about) || media.length + rulings.length + announcements.length + lessons.length + dhikr.length > 0;
+  const fadail = wants("fadail") ? searchFadail(words) : [];
+  const found = Boolean(about) || fadail.length + media.length + rulings.length + announcements.length + lessons.length + dhikr.length > 0;
 
   return (
     <div className="mt-10 space-y-10">
@@ -104,6 +106,13 @@ async function Results({ query, words, section }: { query: string; words: string
         <Group title="أحكام العبادات" count={rulings.length}>
           {rulings.map((ruling) => (
             <Row key={ruling.id} href={`/ibadah/${ruling.category_slug}/${ruling.id}`} title={ruling.title} detail={ruling.category_name} />
+          ))}
+        </Group>
+      )}
+      {fadail.length > 0 && (
+        <Group title="فضائل الأعمال" count={fadail.length}>
+          {fadail.map((chapter) => (
+            <Row key={chapter.number} href={`/fadail/${chapter.number}`} title={chapter.title} detail={chapter.summary} />
           ))}
         </Group>
       )}

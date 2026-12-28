@@ -2,33 +2,22 @@ import "server-only";
 import { ABOUT_CLOSING, ABOUT_PARAGRAPHS } from "@/lib/about";
 import { getAdhkarCategories } from "@/lib/adhkar";
 import { NOT_OVER } from "@/lib/announcements";
+import { LETTERS_FROM, LETTERS_TO, MARKS, normalizeArabic } from "@/lib/arabic";
 import { db } from "@/lib/db";
+import { fadailSummary, fadailText, getFadail } from "@/lib/fadail";
 import type { Announcement, MediaItem, WeeklyLesson } from "@/lib/types";
 
 /** Results shown per kind of content. */
 export const SEARCH_LIMIT = 30;
 
-// Arabic is typed in several ways: ignore diacritics and tatweel, and treat similar letters as one.
-// The same rules run here (for the query and the adhkar) and in Postgres (for stored text).
-const MARKS = "[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]";
-const LETTERS_FROM = "أإآٱىةؤئ";
-const LETTERS_TO = "اااايهوي";
-
-function normalize(text: string) {
-  return text
-    .toLowerCase()
-    .replace(new RegExp(MARKS, "g"), "")
-    .replace(new RegExp(`[${LETTERS_FROM}]`, "g"), (letter) => LETTERS_TO[LETTERS_FROM.indexOf(letter)]);
-}
-
 /** The words to look for; a result has to contain all of them. Empty when the query is too short. */
 export function searchWords(query: string) {
-  const words = normalize(query.slice(0, 100)).split(/\s+/).filter(Boolean);
+  const words = normalizeArabic(query.slice(0, 100)).split(/\s+/).filter(Boolean);
   return words.join("").length >= 2 ? words : [];
 }
 
 function contains(text: string, words: string[]) {
-  const normalized = normalize(text);
+  const normalized = normalizeArabic(text);
   return words.every((word) => normalized.includes(word));
 }
 
@@ -36,6 +25,15 @@ function contains(text: string, words: string[]) {
 export function searchAbout(words: string[]) {
   if (contains("نبذة عن المسجد", words)) return ABOUT_PARAGRAPHS[0];
   return [...ABOUT_PARAGRAPHS, ABOUT_CLOSING].find((text) => contains(text, words)) ?? null;
+}
+
+/** Chapters of "فضائل الأعمال"; those with a match in the title come first. */
+export function searchFadail(words: string[]) {
+  return getFadail()
+    .filter((chapter) => contains(fadailText(chapter), words))
+    .sort((a, b) => Number(contains(b.title, words)) - Number(contains(a.title, words)))
+    .slice(0, SEARCH_LIMIT)
+    .map((chapter) => ({ number: chapter.number, title: chapter.title, summary: fadailSummary(chapter) }));
 }
 
 type Sql = Awaited<ReturnType<typeof db>>;

@@ -83,6 +83,8 @@ Last updated: 2026-12-27
 - **Please check:** "إزاعة النفوس" was changed to "إزهاق النفوس" (حالات يحرم فيها الصيد).
 - **Missing content:** "تنبيهين مهمين في أحكام الصيد" has only its title as its answer. It needs the real text, or should be hidden.
 
+**Fadail al-aamal** (`/fadail`, 99 chapters): not in the database. The text is `content/fadail_alaamal.md`, read by `src/lib/fadail.ts`; edit the file and deploy to change it. The build of a page fails with the line number if the format is broken.
+
 **Other pages**
 - `/tasbih`: tap counter per dhikr (33/100/no limit), saved in the visitor's browser only.
 - `/qibla`: bearing from the mosque (approximate coordinates 34.53, 36.09 in `QiblaFinder.tsx`; replace with the exact location) or from the visitor's location, with a live compass on phones.
