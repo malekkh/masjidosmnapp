@@ -5,6 +5,7 @@ import {
   CalendarDays,
   ChevronLeft,
   CircleDotDashed,
+  CircleQuestionMark,
   HandHeart,
   Compass,
   HeartHandshake,
@@ -36,6 +37,7 @@ const services = [
   { title: "أسماء الله الحسنى", detail: "معانيها وأدلتها", icon: Star, href: "/asma" },
   { title: "فضائل الأعمال", detail: "أعمال وما ورد في فضلها", icon: Award, href: "/fadail" },
   { title: "المحرّمات والمنهيّات", detail: "تنبيهات من الكتاب والسنة", icon: TriangleAlert, href: "/tanbihat" },
+  { title: "أسئلة مهمّة", detail: "أجوبتها من الكتاب والسنة", icon: CircleQuestionMark, href: "/asila" },
   { title: "الدروس الأسبوعية", detail: "جدول الدروس والمحاضرات", icon: CalendarDays, href: "/announcements", wide: true },
   { title: "سبحة", detail: "عدّاد التسبيح", icon: CircleDotDashed, href: "/tasbih" },
   { title: "قبلة", detail: "اتجاه الكعبة", icon: Compass, href: "/qibla" },
@@ -43,12 +45,11 @@ const services = [
 ] as const;
 
 /** Grid classes for each card: below lg (2 a row) the "wide" card comes first across the full row,
- * and an odd last card of the rest spans the row too. On large screens all sit 6 a row in order,
- * with the "wide" card taking two places. */
+ * and an odd last card of the rest spans the row too. On large screens all sit 6 a row in order. */
 const narrowCount = services.filter((service) => !("wide" in service)).length;
 const lastNarrow = services.findLastIndex((service) => !("wide" in service));
 function serviceSpan(service: (typeof services)[number], index: number) {
-  if ("wide" in service) return "order-first col-span-2 lg:order-none";
+  if ("wide" in service) return "order-first col-span-2 lg:order-none lg:col-span-1";
   return index === lastNarrow && narrowCount % 2 === 1 ? "col-span-2 lg:col-span-1" : "";
 }
 

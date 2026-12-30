@@ -38,6 +38,13 @@ export const BOOKS = {
     searchHint: "ابحث عن تنبيه، مثل: الغيبة",
     unit: bab,
   },
+  asila: {
+    file: "asila_muhimma.md",
+    title: "أسئلة مهمّة",
+    description: "أسئلة في العقيدة والعبادة، وأجوبتها بالدليل من القرآن الكريم والسنة النبوية",
+    searchHint: "ابحث عن سؤال، مثل: الدعاء",
+    unit: { the: "السؤال", counted: "سؤالًا" },
+  },
 } satisfies Record<string, Book>;
 
 export type BookSlug = keyof typeof BOOKS;
@@ -47,7 +54,7 @@ export type Block =
   | { kind: "virtue"; text: string }
   /** A verse or hadith, with where it comes from ("" when the file gives no source). */
   | { kind: "quote"; text: string; source: string }
-  /** May hold **bold** words. */
+  /** May hold **bold** words. The text is "" when the list has no line before it. */
   | { kind: "note"; text: string; items: string[] };
 
 export type Chapter = { number: number; title: string; blocks: Block[] };
@@ -111,6 +118,8 @@ function parse(file: string, markdown: string): Chapter[] {
     if (/[*<>#[\]`]/.test(plain(text))) fail("unexpected formatting");
     const last = chapter.blocks.at(-1);
     if (line.startsWith("- ") && last?.kind === "note") last.items.push(text);
+    // A point on its own, unless it introduces the points after it.
+    else if (line.startsWith("- ") && !text.endsWith(":")) chapter.blocks.push({ kind: "note", text: "", items: [text] });
     else chapter.blocks.push({ kind: "note", text, items: [] });
   });
 
@@ -134,7 +143,11 @@ export function getChapters(book: BookSlug): Chapter[] {
 export function chapterSummary({ blocks }: Chapter) {
   const virtues = blocks.flatMap((block) => (block.kind === "virtue" ? [block.text] : []));
   if (virtues.length > 0) return virtues.join("، ");
-  return blocks[0]?.kind === "note" ? plain(blocks[0].text) : "";
+  const [first, second] = blocks;
+  if (first?.kind !== "note") return "";
+  const opening = [first.text, ...first.items].filter(Boolean).join(" ");
+  // "He said:" or "Two kinds:" says little without what comes next.
+  return plain(opening.endsWith(":") && second ? `${opening} ${second.text}` : opening);
 }
 
 export function chapterText(chapter: Chapter) {

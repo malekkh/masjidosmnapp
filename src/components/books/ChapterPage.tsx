@@ -84,10 +84,13 @@ function BlockView({ block }: { block: Block }) {
   }
   if (block.kind === "note") {
     return (
-      <div>
-        <p>
-          <RichText text={block.text} />
-        </p>
+      // A line like "The evidence:" stays in the same column as what it introduces.
+      <div className={block.text.endsWith(":") && block.items.length === 0 ? "break-after-avoid" : ""}>
+        {block.text && (
+          <p>
+            <RichText text={block.text} />
+          </p>
+        )}
         <Items items={block.items} />
       </div>
     );
