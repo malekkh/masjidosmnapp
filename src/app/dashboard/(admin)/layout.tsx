@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { CalendarClock, CalendarDays, HandHeart, LogOut, PlayCircle, ShieldCheck, UsersRound } from "lucide-react";
+import { CalendarClock, CalendarDays, HandHeart, ListChecks, LogOut, PlayCircle, ShieldCheck, UsersRound } from "lucide-react";
 import { getCurrentProfile } from "@/lib/auth";
 import { signOut } from "@/app/dashboard/actions";
 import SubmitButton from "@/components/SubmitButton";
@@ -9,6 +9,7 @@ const navItems = [
   { href: "/dashboard", label: "نظرة عامة", icon: ShieldCheck },
   { href: "/dashboard/media", label: "المرئيات", icon: PlayCircle },
   { href: "/dashboard/dhikr", label: "الأدعية والرقية", icon: HandHeart },
+  { href: "/dashboard/quizzes", label: "اختبر معلوماتك", icon: ListChecks },
   { href: "/dashboard/announcements", label: "إعلانات المسجد", icon: CalendarDays },
   { href: "/dashboard/schedule", label: "الجدول الأسبوعي", icon: CalendarClock },
   { href: "/dashboard/admins", label: "المسؤولون", icon: UsersRound },

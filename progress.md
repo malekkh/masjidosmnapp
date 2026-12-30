@@ -85,13 +85,17 @@ Last updated: 2026-12-27
 
 **Asma Allah al-husna** (`/asma`, 99 names), **Fadail al-aamal** (`/fadail`, 99 chapters), **Tanbihat** (`/tanbihat`, 135 chapters) and **Asila muhimma** (`/asila`, 83 questions): not in the database. The texts are `content/*.md`, read by `src/lib/books.ts`; edit the file and deploy to change one. The build fails with the line number if the format is broken.
 
+**اختبر معلوماتك** (`/quiz`, `/quiz/[id]`): migration `0011_quizzes.sql`.
+- Admins manage quizzes at `/dashboard/quizzes`: each has a title, a description, a published switch, and questions with 2 to 6 options, one or more right answers and an optional explanation. New quizzes start hidden; admins can preview them.
+- The right answers never reach the browser before the visitor submits (`src/app/quiz/actions.ts`). Visitors' answers and scores are not stored.
+
 **Other pages**
 - `/tasbih`: tap counter per dhikr (33/100/no limit), saved in the visitor's browser only.
 - `/qibla`: bearing from the mosque (approximate coordinates 34.53, 36.09 in `QiblaFinder.tsx`; replace with the exact location) or from the visitor's location, with a live compass on phones.
 - `/social` (تواصل معنا): each platform's icon on its own brand color, name only (no descriptions). The footer icons are unchanged.
 - `/about`, `/announcements` (weekly timetable and upcoming announcements with posters), `/adhkar` (Hisn al-Muslim API), `/search`.
 
-**Dashboard** (`/dashboard`, admin only): overview, المرئيات, الأدعية والرقية, إعلانات المسجد, الجدول الأسبوعي, المسؤولون (add admins or promote an existing account; remove admin rights; at least one admin always remains).
+**Dashboard** (`/dashboard`, admin only): overview, المرئيات, الأدعية والرقية, اختبر معلوماتك, إعلانات المسجد, الجدول الأسبوعي, المسؤولون (add admins or promote an existing account; remove admin rights; at least one admin always remains).
 
 ## 3. Testing notes
 - End-to-end scripts run against a separate test cluster (scratchpad `pgdata`, port 55432, database `masjid_test`) with `next start -p 3456`, never against the real local data.

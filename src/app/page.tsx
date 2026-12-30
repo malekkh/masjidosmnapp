@@ -11,6 +11,7 @@ import {
   HeartHandshake,
   Landmark,
   LayoutGrid,
+  ListChecks,
   Megaphone,
   MoonStar,
   Scale,
@@ -38,18 +39,19 @@ const services = [
   { title: "فضائل الأعمال", detail: "أعمال وما ورد في فضلها", icon: Award, href: "/fadail" },
   { title: "المحرّمات والمنهيّات", detail: "تنبيهات من الكتاب والسنة", icon: TriangleAlert, href: "/tanbihat" },
   { title: "أسئلة مهمّة", detail: "أجوبتها من الكتاب والسنة", icon: CircleQuestionMark, href: "/asila" },
-  { title: "الدروس الأسبوعية", detail: "جدول الدروس والمحاضرات", icon: CalendarDays, href: "/announcements", wide: true },
+  { title: "اختبر معلوماتك", detail: "أجب واعرف نتيجتك", icon: ListChecks, href: "/quiz", wide: true },
+  { title: "الدروس الأسبوعية", detail: "جدول الدروس والمحاضرات", icon: CalendarDays, href: "/announcements", wide: true, featured: true },
   { title: "سبحة", detail: "عدّاد التسبيح", icon: CircleDotDashed, href: "/tasbih" },
   { title: "قبلة", detail: "اتجاه الكعبة", icon: Compass, href: "/qibla" },
   { title: "نبذة", detail: "تعرّف على المسجد", icon: Landmark, href: "/about", gold: true },
 ] as const;
 
-/** Grid classes for each card: below lg (2 a row) the "wide" card comes first across the full row,
- * and an odd last card of the rest spans the row too. On large screens all sit 6 a row in order. */
+/** Grid classes for each card. "wide" cards take two places. Below lg (2 a row) the "featured" one comes
+ * first, and an odd last card of the rest spans the row too. On large screens all sit 5 a row in order. */
 const narrowCount = services.filter((service) => !("wide" in service)).length;
 const lastNarrow = services.findLastIndex((service) => !("wide" in service));
 function serviceSpan(service: (typeof services)[number], index: number) {
-  if ("wide" in service) return "order-first col-span-2 lg:order-none lg:col-span-1";
+  if ("wide" in service) return "featured" in service ? "order-first col-span-2 lg:order-none" : "col-span-2";
   return index === lastNarrow && narrowCount % 2 === 1 ? "col-span-2 lg:col-span-1" : "";
 }
 
@@ -90,11 +92,11 @@ export default async function Home() {
         {/* Services */}
         <section className="mx-auto max-w-7xl px-5 lg:px-10">
           <SectionHeading badge="خدمات المسجد" icon={LayoutGrid} title="كل ما تحتاجه في مكان واحد" description="الأذكار والرقية والأحكام والدروس الأسبوعية، والسبحة واتجاه القبلة" />
-          {/* 2 cards a row on phones and tablets (see serviceSpan), 6 on large screens. */}
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-6">
+          {/* 2 cards a row on phones and tablets (see serviceSpan), 5 on large screens. */}
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-5">
             {services.map((service, index) => {
               const { title, detail, icon: Icon, href } = service;
-              const featured = "wide" in service;
+              const featured = "featured" in service;
               return (
                 <Link
                   key={href}

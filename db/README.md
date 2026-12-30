@@ -14,10 +14,11 @@ policies used to enforce now live in the code.
 
 | Rule | Where |
 |---|---|
-| Only admins can use the dashboard (media, announcements, weekly schedule) | `dashboard/(admin)/layout.tsx`, and again in every page and action under it |
+| Only admins can use the dashboard (media, announcements, weekly schedule, quizzes) | `dashboard/(admin)/layout.tsx`, and again in every page and action under it |
 | Public announcements are published and hidden after their event day (Lebanon time); the important one is only on the homepage | `lib/announcements.ts` |
 | Hidden weekly lessons are only visible to admins | `lib/weekly-lessons.ts` |
 | Posters of unpublished announcements are only visible to admins | `api/announcement-images/[id]/route.ts` |
+| Hidden quizzes are only visible to admins, and the right answers are sent only after a visitor submits | `quiz/[id]/page.tsx`, `quiz/actions.ts` |
 | Only verified rulings are public | `ibadah/**/page.tsx` (`verified = true`) |
 
 **Any new query or action must apply the same kind of check**, using

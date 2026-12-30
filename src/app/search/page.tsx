@@ -19,6 +19,7 @@ import {
   searchDhikr,
   searchLessons,
   searchMedia,
+  searchQuizzes,
   searchRulings,
   searchWords,
 } from "@/lib/search";
@@ -45,7 +46,7 @@ export default async function SearchPage({ searchParams }: Props) {
         <SearchBar key={`bar|${query}|${section}`} sections={sections} defaultQuery={query} defaultSection={section} />
 
         {words.length === 0 ? (
-          <p className="mt-10 text-center text-sm text-[var(--muted)]">اكتب كلمة من حرفين على الأقل للبحث في المرئيات والأحكام والأذكار وأسماء الله الحسنى وفضائل الأعمال والتنبيهات والإعلانات ونبذة المسجد.</p>
+          <p className="mt-10 text-center text-sm text-[var(--muted)]">اكتب كلمة من حرفين على الأقل للبحث في المرئيات والأحكام والأذكار وأسماء الله الحسنى وفضائل الأعمال والتنبيهات والأسئلة والاختبارات والإعلانات ونبذة المسجد.</p>
         ) : (
           <Suspense key={`results|${query}|${section}`} fallback={<ResultsSkeleton />}>
             <Results query={query} words={words} section={section} />
@@ -60,19 +61,20 @@ export default async function SearchPage({ searchParams }: Props) {
 async function Results({ query, words, section }: { query: string; words: string[]; section: string }) {
   const sections = await getMediaSections();
   const mediaSection = sections.find(({ slug }) => section === `media.${slug}`);
-  const known = mediaSection || ["rulings", "adhkar", ...BOOK_SLUGS, "announcements", "about"].includes(section);
+  const known = mediaSection || ["rulings", "adhkar", ...BOOK_SLUGS, "quiz", "announcements", "about"].includes(section);
   const wants = (kind: string) => !known || section === kind;
 
-  const [media, rulings, announcements, lessons, dhikr] = await Promise.all([
+  const [media, rulings, announcements, lessons, dhikr, quizzes] = await Promise.all([
     !known || mediaSection ? searchMedia(words, mediaSection?.id) : [],
     wants("rulings") ? searchRulings(words) : [],
     wants("announcements") ? searchAnnouncements(words) : [],
     wants("announcements") ? searchLessons(words) : [],
     wants("adhkar") ? searchDhikr(words) : [],
+    wants("quiz") ? searchQuizzes(words) : [],
   ]);
   const about = wants("about") ? searchAbout(words) : null;
   const books = BOOK_SLUGS.map((slug) => ({ slug, chapters: wants(slug) ? searchBook(slug, words) : [] })).filter(({ chapters }) => chapters.length > 0);
-  const found = Boolean(about) || books.length + media.length + rulings.length + announcements.length + lessons.length + dhikr.length > 0;
+  const found = Boolean(about) || books.length + media.length + rulings.length + announcements.length + lessons.length + dhikr.length + quizzes.length > 0;
 
   return (
     <div className="mt-10 space-y-10">
@@ -117,6 +119,13 @@ async function Results({ query, words, section }: { query: string; words: string
           ))}
         </Group>
       ))}
+      {quizzes.length > 0 && (
+        <Group title="اختبر معلوماتك" count={quizzes.length}>
+          {quizzes.map((quiz) => (
+            <Row key={quiz.id} href={`/quiz/${quiz.id}`} title={quiz.title} detail={quiz.description ?? undefined} />
+          ))}
+        </Group>
+      )}
       {dhikr.length > 0 && (
         <Group title="الأدعية والرقية" count={dhikr.length}>
           {dhikr.map((item) => (

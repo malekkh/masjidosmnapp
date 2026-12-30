@@ -90,6 +90,18 @@ export async function searchLessons(words: string[]) {
   `;
 }
 
+/** Published quizzes, by title and description only: the questions are for the quiz itself. */
+export async function searchQuizzes(words: string[]) {
+  const sql = await db();
+  return sql<{ id: string; title: string; description: string | null }[]>`
+    select q.id, q.title, q.description from quizzes q
+    where q.published and exists (select from quiz_questions i where i.quiz_id = q.id)
+      and ${matches(sql, sql`concat_ws(' ', 'اختبر معلوماتك', q.title, q.description)`, words)}
+    order by q.created_at desc
+    limit ${SEARCH_LIMIT}
+  `;
+}
+
 /** Items of the adhkar and ruqyah collections stored in the database, with where they sit on their page. */
 export async function searchDhikr(words: string[]) {
   const sql = await db();
