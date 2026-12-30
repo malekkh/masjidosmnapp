@@ -25,10 +25,10 @@ export default function MediaSectionCards({ sections, latest, counts }: Props) {
             className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-sm transition-shadow hover:shadow-md"
           >
             <header className="flex items-center gap-3 border-b border-[var(--line)] bg-gradient-to-l from-[var(--tint-soft)] to-white p-5">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--tint)] text-[var(--emerald)]">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--amber)_20%,white)] text-[var(--gold-dark)]">
                 <Icon size={24} />
               </span>
-              <h3 className="min-w-0 flex-1 text-lg font-bold text-[var(--emerald-deep)]">{section.name}</h3>
+              <h3 className="min-w-0 flex-1 text-lg font-bold text-[var(--gold-dark)]">{section.name}</h3>
               <span className="shrink-0 rounded-full border border-[var(--line)] bg-white px-3 py-1 text-xs text-[var(--muted)]">
                 <strong className="text-[var(--emerald)]">{(counts[section.slug] ?? 0).toLocaleString("ar-LB")}</strong> مادة
               </span>

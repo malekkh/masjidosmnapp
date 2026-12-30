@@ -31,7 +31,7 @@ import MediaSectionCards from "@/components/media/MediaSectionCards";
 import { getImportantAnnouncement } from "@/lib/announcements";
 import { getLatestMediaBySection, getMediaSections, getSiteStats } from "@/lib/media";
 
-/** "color" is the card's own colour, for its icon and title. */
+/** "color" is the card's own colour, for its icon and title. The "gold" card has a gold background. */
 const services = [
   { title: "أذكار", detail: "حصن المسلم", icon: MoonStar, href: "/adhkar", color: "#4338ca" },
   { title: "أدعية من القرآن والسنة", detail: "أدعية مأثورة", icon: HandHeart, href: "/dhikr/duas", color: "#0f766e" },
@@ -45,7 +45,7 @@ const services = [
   { title: "الدروس الأسبوعية", detail: "جدول الدروس والمحاضرات", icon: CalendarDays, href: "/announcements", color: "#d9a441", wide: true, featured: true },
   { title: "سبحة", detail: "عدّاد التسبيح", icon: CircleDotDashed, href: "/tasbih", color: "#4d7c0f" },
   { title: "قبلة", detail: "اتجاه الكعبة", icon: Compass, href: "/qibla", color: "#1d4ed8" },
-  { title: "نبذة", detail: "تعرّف على المسجد", icon: Landmark, href: "/about", color: "#92400e" },
+  { title: "نبذة", detail: "تعرّف على المسجد", icon: Landmark, href: "/about", color: "#0a3b33", gold: true },
 ] as const;
 
 /** Grid classes for each card. Below lg (3 a row) the "featured" one comes first and fills its row, and the
@@ -91,37 +91,44 @@ export default async function Home() {
 
         {/* Services */}
         <section className="mx-auto max-w-7xl px-5 lg:px-10">
-          <SectionHeading badge="خدمات المسجد" icon={LayoutGrid} title="كل ما تحتاجه في مكان واحد" description="الأذكار والرقية والأحكام والدروس الأسبوعية، والسبحة واتجاه القبلة" />
+          <SectionHeading badge="خدمات المسجد" icon={LayoutGrid} title="كل ما تحتاجه في مكان واحد" />
           {/* 3 cards a row on phones and tablets (see serviceSpan), 5 on large screens. Phones show only icon and title. */}
           <div className="grid grid-cols-3 gap-2.5 sm:gap-5 lg:grid-cols-5">
             {services.map((service) => {
               const { title, detail, icon: Icon, href, color } = service;
               const featured = "featured" in service;
+              const gold = "gold" in service;
               return (
                 <Link
                   key={href}
                   href={href}
                   style={{ "--card": color } as CSSProperties}
                   className={`group flex items-center gap-2 rounded-2xl border p-3 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:flex-col sm:gap-3 sm:p-5 sm:text-center ${serviceSpan(service)} ${
-                    featured ? "hero-pattern border-[var(--amber)] text-white" : "flex-col border-[var(--line)] bg-white text-center"
+                    featured
+                      ? "hero-pattern border-[var(--amber)] text-white"
+                      : gold
+                        ? "flex-col border-[var(--amber)] bg-gradient-to-b from-[#f3d48f] to-[var(--amber)] text-center"
+                        : "flex-col border-[var(--line)] bg-white text-center"
                   }`}
                 >
                   <span
                     className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors sm:h-12 sm:w-12 ${
                       featured
                         ? "bg-[var(--card)] text-[var(--emerald-deep)] group-hover:bg-white"
-                        : "bg-[color-mix(in_srgb,var(--card)_12%,white)] text-[var(--card)] group-hover:bg-[var(--card)] group-hover:text-white"
+                        : gold
+                          ? "bg-[var(--card)] text-[#f3d48f] group-hover:bg-white group-hover:text-[var(--card)]"
+                          : "bg-[color-mix(in_srgb,var(--card)_12%,white)] text-[var(--card)] group-hover:bg-[var(--card)] group-hover:text-white"
                     }`}
                   >
                     <Icon className="size-[18px] sm:size-[22px]" />
                   </span>
                   <span className={featured ? "grow sm:grow-0" : ""}>
                     <strong className={`block font-bold text-[var(--card)] sm:text-base ${featured ? "text-sm" : "text-xs leading-5"}`}>{title}</strong>
-                    <small className={`mt-1 text-xs ${featured ? "block text-white/80" : "hidden text-[var(--muted)] sm:block"}`}>{detail}</small>
+                    <small className={`mt-1 text-xs ${featured ? "block text-white/80" : `hidden sm:block ${gold ? "text-[var(--card)]" : "text-[var(--muted)]"}`}`}>{detail}</small>
                   </span>
                   <ChevronLeft
                     size={16}
-                    className={`transition-transform group-hover:-translate-x-1 ${featured ? "text-white/70" : "hidden text-[var(--muted)] sm:block"}`}
+                    className={`transition-transform group-hover:-translate-x-1 ${featured ? "text-white/70" : `hidden sm:block ${gold ? "text-[var(--card)]" : "text-[var(--muted)]"}`}`}
                   />
                 </Link>
               );
@@ -131,7 +138,7 @@ export default async function Home() {
 
         {/* Media sections: titles grouped by section */}
         <section className="mx-auto max-w-7xl px-5 lg:px-10">
-          <SectionHeading badge="مسارات الدعوة والعلم" icon={BookOpen} description="تصفّح تصنيفات المحتوى" href="/media" />
+          <SectionHeading highlight badge="مسارات الدعوة والعلم" icon={BookOpen} description="تصفّح تصنيفات المحتوى" href="/media" />
           <MediaSectionCards sections={sections} latest={latest} counts={stats.sectionCounts} />
         </section>
 

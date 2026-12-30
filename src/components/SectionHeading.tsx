@@ -3,6 +3,8 @@ import { ArrowLeft, type LucideIcon } from "lucide-react";
 
 type Props = {
   badge: string;
+  /** Shows the badge larger, on the green patterned background with a gold border. */
+  highlight?: boolean;
   /** Optional: some sections show only the pill label. */
   title?: string;
   description?: string | null;
@@ -14,14 +16,20 @@ type Props = {
 };
 
 /** Section title: a small pill label, a bold title and a muted subtitle. */
-export default function SectionHeading({ badge, title, description, icon: Icon, href, hrefLabel = "عرض الكل", as: Tag = "h2" }: Props) {
+export default function SectionHeading({ badge, highlight = false, title, description, icon: Icon, href, hrefLabel = "عرض الكل", as: Tag = "h2" }: Props) {
   const content = (
     <>
-      <span className="mb-3 inline-flex items-center gap-2 rounded-full bg-[var(--tint)] px-4 py-2 text-xs font-bold text-[var(--emerald)] sm:text-sm">
-        {Icon && <Icon size={16} />}
+      <span
+        className={`mb-3 inline-flex items-center rounded-full font-bold ${
+          highlight
+            ? "hero-pattern gap-3 border border-[var(--amber)] px-6 py-3 text-lg text-[var(--amber)] shadow-md sm:px-8 sm:text-2xl"
+            : "gap-2 bg-[var(--tint)] px-4 py-2 text-xs text-[var(--emerald)] sm:text-sm"
+        }`}
+      >
+        {Icon && <Icon size={highlight ? 24 : 16} />}
         {badge}
       </span>
-      {title && <Tag className="text-2xl font-bold text-[var(--emerald-deep)] sm:text-3xl">{title}</Tag>}
+      {title && <Tag className="text-2xl font-bold text-[var(--gold-dark)] sm:text-3xl">{title}</Tag>}
       {description && <p className="mt-2 text-sm text-[var(--muted)] sm:text-base">{description}</p>}
     </>
   );

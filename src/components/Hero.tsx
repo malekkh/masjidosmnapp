@@ -29,8 +29,9 @@ export default function Hero({ sections }: { sections: MediaSection[] }) {
             <Sparkles size={15} className="text-[var(--amber)]" />
             السلام عليكم ورحمة الله وبركاته
           </p>
-          <h1 className="mt-6">
-            <span className="mb-3 flex items-center justify-center gap-4 text-2xl font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)] sm:text-3xl">
+          <p className="mt-5 text-lg font-medium drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)] sm:text-xl">أهلاً وسهلاً بكم في</p>
+          <h1 className="mt-2">
+            <span className="mb-3 flex items-center justify-center gap-4 text-2xl font-bold text-[var(--amber)] drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)] sm:text-3xl">
               <span className="h-px w-12 bg-gradient-to-r from-[var(--amber)] to-transparent sm:w-20" aria-hidden="true" />
               منصة
               <span className="h-px w-12 bg-gradient-to-l from-[var(--amber)] to-transparent sm:w-20" aria-hidden="true" />
