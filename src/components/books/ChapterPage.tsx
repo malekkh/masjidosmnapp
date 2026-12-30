@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, Info, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import CopyButton from "@/components/CopyButton";
 import CopyLinkButton from "@/components/CopyLinkButton";
+import Poster from "@/components/books/Poster";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import { BOOKS, chapterSummary, getChapters, type Block, type BookSlug, type Chapter } from "@/lib/books";
+import { BOOKS, chapterSummary, chapterText, getChapters, type Block, type BookSlug, type Chapter } from "@/lib/books";
 import { amiriQuran } from "@/lib/fonts";
 
 type RouteProps = { params: Promise<{ number: string }> };
@@ -32,25 +33,29 @@ export default async function ChapterPage({ book, params }: RouteProps & { book:
   return (
     <main className={`min-h-screen ${amiriQuran.variable}`}>
       <SiteHeader />
-      <div className="mx-auto max-w-3xl px-5 pb-16 pt-10">
-        <Link href={`/${book}`} className="text-sm font-bold text-[var(--emerald)]">
-          ← {BOOKS[book].title}
-        </Link>
-        <article className="mt-6">
-          <p className="text-sm font-bold text-[var(--amber)]">
+      <div className="mx-auto max-w-4xl px-4 pb-16 pt-10 sm:px-5">
+        <div className="flex items-center justify-between gap-4 text-sm font-bold">
+          <Link href={`/${book}`} className="text-[var(--emerald)]">
+            ← {BOOKS[book].title}
+          </Link>
+          <p className="shrink-0 text-[var(--muted)]">
             {BOOKS[book].unit.the} {chapter.number.toLocaleString("ar-LB")} من {chapters.length.toLocaleString("ar-LB")}
           </p>
-          <h1 className="mt-2 text-2xl font-black leading-[1.7] text-[var(--emerald-deep)] sm:text-3xl sm:leading-[1.6]">{chapter.title}</h1>
-          <div className="mt-6 space-y-4">
-            {chapter.blocks.map((block, index) => (
-              <BlockView key={index} block={block} prose={"prose" in BOOKS[book]} />
-            ))}
-          </div>
-          <CopyLinkButton
-            path={`/${book}/${chapter.number}`}
-            className="mt-6 flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-white px-4 py-2 text-sm font-bold text-[var(--muted)] hover:text-[var(--emerald)]"
-          />
-        </article>
+        </div>
+
+        <div className="mt-8">
+          <Poster number={chapter.number} title={chapter.title}>
+            <div className={`space-y-5 text-lg font-medium leading-[2.1] text-[var(--poster-ink)] ${fitsColumns(chapter) ? "poster-columns" : ""}`}>
+              {chapter.blocks.map((block, index) => (
+                <BlockView key={index} block={block} />
+              ))}
+            </div>
+          </Poster>
+        </div>
+        <CopyLinkButton
+          path={`/${book}/${chapter.number}`}
+          className="mt-8 flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-white px-4 py-2 text-sm font-bold text-[var(--muted)] hover:text-[var(--emerald)]"
+        />
 
         <nav aria-label="التنقل" className="mt-8 grid grid-cols-1 gap-3 border-t border-[var(--line)] pt-6 sm:grid-cols-2">
           {previous && <Neighbor book={book} chapter={previous} />}
@@ -62,17 +67,24 @@ export default async function ChapterPage({ book, params }: RouteProps & { book:
   );
 }
 
-function BlockView({ block, prose }: { block: Block; prose: boolean }) {
+/** Very short texts look empty in two columns, and long ones would make the reader scroll back up for the second. */
+function fitsColumns(chapter: Chapter) {
+  const { length } = chapterText(chapter);
+  return length > 200 && length < 1200;
+}
+
+function BlockView({ block }: { block: Block }) {
   if (block.kind === "virtue") {
     return (
-      <p className="flex items-start gap-3 rounded-2xl bg-[var(--tint)] px-5 py-4 text-base font-bold leading-8 text-[var(--emerald)] sm:text-lg">
-        <Sparkles size={20} className="mt-1.5 shrink-0 text-[var(--amber)]" /> {block.text}
+      <p className="font-bold text-[var(--poster-green)]">
+        <span aria-hidden className="ml-3 inline-block h-2 w-2 rotate-45 bg-[var(--poster-gold)] align-middle" />
+        {block.text}
       </p>
     );
   }
-  if (block.kind === "note" && prose) {
+  if (block.kind === "note") {
     return (
-      <div className="text-base leading-9 text-[var(--emerald-deep)] sm:text-lg sm:leading-10">
+      <div>
         <p>
           <RichText text={block.text} />
         </p>
@@ -80,26 +92,13 @@ function BlockView({ block, prose }: { block: Block; prose: boolean }) {
       </div>
     );
   }
-  if (block.kind === "note") {
-    return (
-      <div className="flex items-start gap-3 rounded-2xl border border-dashed border-[var(--line)] px-5 py-4 text-sm leading-7 text-[var(--muted)] sm:text-base sm:leading-8">
-        <Info size={18} className="mt-1.5 shrink-0 text-[var(--emerald)]" />
-        <div className="min-w-0">
-          <p>
-            <RichText text={block.text} />
-          </p>
-          <Items items={block.items} />
-        </div>
-      </div>
-    );
-  }
   return (
-    <figure className="rounded-2xl border border-[var(--line)] bg-white p-5 shadow-sm sm:p-6">
-      <blockquote className="break-words text-lg leading-10 text-[var(--emerald-deep)]">
+    <figure>
+      <blockquote className="break-words">
         <RichText text={block.text} />
       </blockquote>
-      <figcaption className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--line)] pt-3">
-        <span className="text-xs font-bold text-[var(--amber)] sm:text-sm">{block.source}</span>
+      <figcaption className="mt-1 flex break-inside-avoid items-center justify-between gap-3">
+        <span className="text-sm font-bold text-[var(--poster-source)]">{block.source && `«${block.source}»`}</span>
         <CopyButton text={[block.text, block.source].filter(Boolean).join("\n")} />
       </figcaption>
     </figure>
@@ -109,7 +108,7 @@ function BlockView({ block, prose }: { block: Block; prose: boolean }) {
 function Items({ items }: { items: string[] }) {
   if (items.length === 0) return null;
   return (
-    <ul className="mt-2 list-disc space-y-1 pr-5">
+    <ul className="mt-2 list-disc space-y-1 pr-5 marker:text-[var(--poster-gold)]">
       {items.map((item) => (
         <li key={item}>
           <RichText text={item} />
@@ -119,11 +118,13 @@ function Items({ items }: { items: string[] }) {
   );
 }
 
-/** Text with its **bold** words, and its Quran verses, inside ﴿ ﴾, in the Quran font. */
+/** Text with its **bold** words, its Quran verses, inside ﴿ ﴾, in the Quran font, and ﷺ and رضي الله عنه in red. */
 function RichText({ text }: { text: string }) {
-  return text.split(/(\*\*[^*]+\*\*|﴿(?:[^﴿﴾]|﴿[^﴿﴾]*﴾)*﴾)/).map((part, index) => {
-    if (part.startsWith("**")) return <strong key={index} className="text-[var(--emerald-deep)]">{part.slice(2, -2)}</strong>;
-    if (part.startsWith("﴿")) return <span key={index} className="font-quran text-2xl leading-[2.3]">{part}</span>;
+  return text.split(/(\*\*[^*]+\*\*|﴿(?:[^﴿﴾]|﴿[^﴿﴾]*﴾)*﴾|ﷺ|رضي الله عن(?:هما|هم|هن|ها|ه))/).map((part, index) => {
+    if (part.startsWith("**")) return <strong key={index} className="font-bold text-[var(--poster-green)]">{part.slice(2, -2)}</strong>;
+    if (part.startsWith("﴿")) return <span key={index} className="font-quran text-2xl font-normal leading-[2.3] text-[var(--poster-verse)]">{part}</span>;
+    if (part === "ﷺ") return <span key={index} className="text-[1.5em] leading-none text-[var(--poster-red)]">{part}</span>;
+    if (part.startsWith("رضي الله عن")) return <span key={index} className="text-[var(--poster-red)]">{part}</span>;
     return part;
   });
 }

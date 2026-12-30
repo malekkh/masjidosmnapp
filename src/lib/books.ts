@@ -12,8 +12,6 @@ type Book = {
   searchHint: string;
   /** What one chapter is called: "الباب ٣", "٩٩ بابًا". */
   unit: { the: string; counted: string };
-  /** The explanations are the main text, not side notes to the quotes. */
-  prose?: boolean;
 };
 
 const bab = { the: "الباب", counted: "بابًا" };
@@ -25,7 +23,6 @@ export const BOOKS = {
     description: "معاني أسماء الله الحسنى وأدلتها من القرآن الكريم والسنة النبوية",
     searchHint: "ابحث عن اسم أو معنى، مثل: الرحيم",
     unit: { the: "الاسم", counted: "اسمًا" },
-    prose: true,
   },
   fadail: {
     file: "fadail_alaamal.md",
