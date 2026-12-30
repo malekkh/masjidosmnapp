@@ -45,7 +45,7 @@ const services = [
   { title: "الدروس الأسبوعية", detail: "جدول الدروس والمحاضرات", icon: CalendarDays, href: "/announcements", color: "#d9a441", wide: true, featured: true },
   { title: "سبحة", detail: "عدّاد التسبيح", icon: CircleDotDashed, href: "/tasbih", color: "#4d7c0f" },
   { title: "قبلة", detail: "اتجاه الكعبة", icon: Compass, href: "/qibla", color: "#1d4ed8" },
-  { title: "نبذة", detail: "تعرّف على المسجد", icon: Landmark, href: "/about", color: "#0a3b33", gold: true },
+  { title: "نبذة عن المسجد", detail: "تعرّف على المسجد", icon: Landmark, href: "/about", color: "#0a3b33", gold: true },
 ] as const;
 
 /** Grid classes for each card. Below lg (3 a row) the "featured" one comes first and fills its row, and the
