@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import {
   Award,
@@ -30,29 +31,28 @@ import MediaSectionCards from "@/components/media/MediaSectionCards";
 import { getImportantAnnouncement } from "@/lib/announcements";
 import { getLatestMediaBySection, getMediaSections, getSiteStats } from "@/lib/media";
 
+/** "color" is the card's own colour, for its icon and title. */
 const services = [
-  { title: "أذكار", detail: "حصن المسلم", icon: MoonStar, href: "/adhkar" },
-  { title: "أدعية من القرآن والسنة", detail: "أدعية مأثورة", icon: HandHeart, href: "/dhikr/duas" },
-  { title: "الرقية الشرعية", detail: "من الكتاب والسنة", icon: ShieldCheck, href: "/dhikr/ruqyah" },
-  { title: "أحكام العبادات", detail: "أحكام فقهية موثّقة", icon: HeartHandshake, href: "/ibadah" },
-  { title: "أسماء الله الحسنى", detail: "معانيها وأدلتها", icon: Star, href: "/asma" },
-  { title: "فضائل الأعمال", detail: "أعمال وما ورد في فضلها", icon: Award, href: "/fadail" },
-  { title: "المحرّمات والمنهيّات", detail: "تنبيهات من الكتاب والسنة", icon: TriangleAlert, href: "/tanbihat" },
-  { title: "أسئلة مهمّة", detail: "أجوبتها من الكتاب والسنة", icon: CircleQuestionMark, href: "/asila" },
-  { title: "اختبر معلوماتك", detail: "أجب واعرف نتيجتك", icon: ListChecks, href: "/quiz", wide: true },
-  { title: "الدروس الأسبوعية", detail: "جدول الدروس والمحاضرات", icon: CalendarDays, href: "/announcements", wide: true, featured: true },
-  { title: "سبحة", detail: "عدّاد التسبيح", icon: CircleDotDashed, href: "/tasbih" },
-  { title: "قبلة", detail: "اتجاه الكعبة", icon: Compass, href: "/qibla" },
-  { title: "نبذة", detail: "تعرّف على المسجد", icon: Landmark, href: "/about", gold: true },
+  { title: "أذكار", detail: "حصن المسلم", icon: MoonStar, href: "/adhkar", color: "#4338ca" },
+  { title: "أدعية من القرآن والسنة", detail: "أدعية مأثورة", icon: HandHeart, href: "/dhikr/duas", color: "#0f766e" },
+  { title: "الرقية الشرعية", detail: "من الكتاب والسنة", icon: ShieldCheck, href: "/dhikr/ruqyah", color: "#15803d" },
+  { title: "أحكام العبادات", detail: "أحكام فقهية موثّقة", icon: HeartHandshake, href: "/ibadah", color: "#be185d" },
+  { title: "أسماء الله الحسنى", detail: "معانيها وأدلتها", icon: Star, href: "/asma", color: "#a16207" },
+  { title: "فضائل الأعمال", detail: "أعمال وما ورد في فضلها", icon: Award, href: "/fadail", color: "#7e22ce" },
+  { title: "المحرّمات والمنهيّات", detail: "تنبيهات من الكتاب والسنة", icon: TriangleAlert, href: "/tanbihat", color: "#b91c1c" },
+  { title: "أسئلة مهمّة", detail: "أجوبتها من الكتاب والسنة", icon: CircleQuestionMark, href: "/asila", color: "#0369a1" },
+  { title: "اختبر معلوماتك", detail: "أجب واعرف نتيجتك", icon: ListChecks, href: "/quiz", color: "#c2410c", wide: true },
+  { title: "الدروس الأسبوعية", detail: "جدول الدروس والمحاضرات", icon: CalendarDays, href: "/announcements", color: "#d9a441", wide: true, featured: true },
+  { title: "سبحة", detail: "عدّاد التسبيح", icon: CircleDotDashed, href: "/tasbih", color: "#4d7c0f" },
+  { title: "قبلة", detail: "اتجاه الكعبة", icon: Compass, href: "/qibla", color: "#1d4ed8" },
+  { title: "نبذة", detail: "تعرّف على المسجد", icon: Landmark, href: "/about", color: "#92400e" },
 ] as const;
 
-/** Grid classes for each card. "wide" cards take two places. Below lg (2 a row) the "featured" one comes
- * first, and an odd last card of the rest spans the row too. On large screens all sit 5 a row in order. */
-const narrowCount = services.filter((service) => !("wide" in service)).length;
-const lastNarrow = services.findLastIndex((service) => !("wide" in service));
-function serviceSpan(service: (typeof services)[number], index: number) {
-  if ("wide" in service) return "featured" in service ? "order-first col-span-2 lg:order-none" : "col-span-2";
-  return index === lastNarrow && narrowCount % 2 === 1 ? "col-span-2 lg:col-span-1" : "";
+/** Grid classes for each card. Below lg (3 a row) the "featured" one comes first and fills its row, and the
+ * other 12 fill 4 rows. On large screens all sit 5 a row in order, and "wide" cards take two places. */
+function serviceSpan(service: (typeof services)[number]) {
+  if ("featured" in service) return "order-first col-span-3 lg:order-none lg:col-span-2";
+  return "wide" in service ? "lg:col-span-2" : "";
 }
 
 const LATEST_PER_SECTION = 10;
@@ -92,41 +92,36 @@ export default async function Home() {
         {/* Services */}
         <section className="mx-auto max-w-7xl px-5 lg:px-10">
           <SectionHeading badge="خدمات المسجد" icon={LayoutGrid} title="كل ما تحتاجه في مكان واحد" description="الأذكار والرقية والأحكام والدروس الأسبوعية، والسبحة واتجاه القبلة" />
-          {/* 2 cards a row on phones and tablets (see serviceSpan), 5 on large screens. */}
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-5">
-            {services.map((service, index) => {
-              const { title, detail, icon: Icon, href } = service;
+          {/* 3 cards a row on phones and tablets (see serviceSpan), 5 on large screens. Phones show only icon and title. */}
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-5 lg:grid-cols-5">
+            {services.map((service) => {
+              const { title, detail, icon: Icon, href, color } = service;
               const featured = "featured" in service;
               return (
                 <Link
                   key={href}
                   href={href}
-                  className={`group flex flex-col items-center gap-3 rounded-2xl border p-5 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${serviceSpan(service, index)} ${
-                    featured ? "hero-pattern border-[var(--amber)] text-white" : "border-[var(--line)] bg-white"
+                  style={{ "--card": color } as CSSProperties}
+                  className={`group flex items-center gap-2 rounded-2xl border p-3 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:flex-col sm:gap-3 sm:p-5 sm:text-center ${serviceSpan(service)} ${
+                    featured ? "hero-pattern border-[var(--amber)] text-white" : "flex-col border-[var(--line)] bg-white text-center"
                   }`}
                 >
                   <span
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors sm:h-12 sm:w-12 ${
                       featured
-                        ? "bg-[var(--amber)] text-[var(--emerald-deep)] group-hover:bg-white"
-                        : "bg-[var(--tint)] text-[var(--emerald)] group-hover:bg-[var(--emerald)] group-hover:text-white"
+                        ? "bg-[var(--card)] text-[var(--emerald-deep)] group-hover:bg-white"
+                        : "bg-[color-mix(in_srgb,var(--card)_12%,white)] text-[var(--card)] group-hover:bg-[var(--card)] group-hover:text-white"
                     }`}
                   >
-                    <Icon size={22} />
+                    <Icon className="size-[18px] sm:size-[22px]" />
                   </span>
-                  <span>
-                    <strong
-                      className={`block text-sm font-bold sm:text-base ${
-                        featured ? "text-white" : "gold" in service ? "text-[var(--amber)]" : "text-[var(--emerald-deep)]"
-                      }`}
-                    >
-                      {title}
-                    </strong>
-                    <small className={`mt-1 block text-xs ${featured ? "text-[var(--amber)]" : "text-[var(--muted)]"}`}>{detail}</small>
+                  <span className={featured ? "grow sm:grow-0" : ""}>
+                    <strong className={`block font-bold text-[var(--card)] sm:text-base ${featured ? "text-sm" : "text-xs leading-5"}`}>{title}</strong>
+                    <small className={`mt-1 text-xs ${featured ? "block text-white/80" : "hidden text-[var(--muted)] sm:block"}`}>{detail}</small>
                   </span>
                   <ChevronLeft
                     size={16}
-                    className={`transition-transform group-hover:-translate-x-1 ${featured ? "text-white/70" : "text-[var(--muted)]"}`}
+                    className={`transition-transform group-hover:-translate-x-1 ${featured ? "text-white/70" : "hidden text-[var(--muted)] sm:block"}`}
                   />
                 </Link>
               );
