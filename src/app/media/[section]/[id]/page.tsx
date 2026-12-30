@@ -31,7 +31,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${data.item.title} | ${data.section.name}`,
     description: data.item.description?.slice(0, 160) ?? data.section.description ?? undefined,
-    openGraph: thumbnail ? { images: [thumbnail] } : undefined,
+    // Without a thumbnail the site's own share picture is kept.
+    ...(thumbnail && { openGraph: { images: [thumbnail] } }),
   };
 }
 
