@@ -10,6 +10,10 @@
   --line: #dce6df;
   --tint: #e7f1eb;      /* light emerald: chips, icon tiles */
   --tint-soft: #f2f7f4; /* lighter: alternating section backgrounds */
+  /* Text colours of the printed cards, also used by RichText.tsx outside them. */
+  --poster-green: #14593c;
+  --poster-red: #cf2420;
+  --poster-verse: #0b76b7;
 }
 
 @theme inline {
@@ -48,13 +52,10 @@
 
 /* The mosque's printed-card design, used by the chapters of the texts in content/ (components/books/Poster.tsx). */
 .poster {
-  --poster-green: #14593c;
   --poster-gold: #c9a24a;
   --poster-paper: #fbfaf3;
   --poster-plate: #fdf1dc;
   --poster-ink: #26262e;
-  --poster-red: #cf2420;
-  --poster-verse: #0b76b7;
   --poster-source: #b05f14;
   background: var(--poster-paper);
   border: 3px solid var(--poster-green);

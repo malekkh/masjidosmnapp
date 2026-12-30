@@ -5,6 +5,7 @@ import QuizForm from "@/components/quiz/QuizForm";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { getProfileWithRole } from "@/lib/auth";
+import { amiriQuran } from "@/lib/fonts";
 import { getQuiz } from "@/lib/quizzes";
 import { isUuid } from "@/lib/uuid";
 
@@ -28,7 +29,7 @@ export default async function QuizPage({ params }: Props) {
   if (!quiz) notFound();
 
   return (
-    <main className="min-h-screen">
+    <main className={`min-h-screen ${amiriQuran.variable}`}>
       <SiteHeader />
       <div className="mx-auto max-w-3xl px-5 pb-16 pt-10">
         <Link href="/quiz" className="text-sm font-bold text-[var(--emerald)]">

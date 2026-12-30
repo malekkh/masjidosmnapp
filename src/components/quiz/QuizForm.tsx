@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { Check, RotateCcw, X } from "lucide-react";
 import { gradeQuiz, type QuestionResult, type QuizResult } from "@/app/quiz/actions";
+import RichText from "@/components/RichText";
 import Spinner from "@/components/Spinner";
 import type { PublicQuestion } from "@/lib/quizzes";
 
@@ -149,7 +150,9 @@ function Question({ question, number: position, chosen, result, missing, disable
       <fieldset disabled={disabled} className="min-w-0">
         <legend className="flex w-full items-start gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--tint)] text-sm font-bold text-[var(--emerald)]">{number(position)}</span>
-          <span className="min-w-0 flex-1 whitespace-pre-line break-words text-lg font-bold leading-9 text-[var(--emerald-deep)]">{question.text}</span>
+          <span className="min-w-0 flex-1 whitespace-pre-line break-words text-lg font-bold leading-9 text-[var(--emerald-deep)]">
+            <RichText text={question.text} />
+          </span>
         </legend>
         {question.multiple && <p className="mt-1 text-sm font-bold text-[var(--muted)]">اختر كل الإجابات الصحيحة</p>}
         <div className="mt-4 space-y-2.5">
@@ -170,7 +173,9 @@ function Question({ question, number: position, chosen, result, missing, disable
       {result?.explanation && (
         <div className="mt-4 rounded-xl bg-[var(--tint-soft)] px-4 py-3 text-sm leading-8 text-[var(--emerald-deep)] sm:text-base">
           <strong className="text-[var(--emerald)]">التوضيح: </strong>
-          <span className="whitespace-pre-line break-words">{result.explanation}</span>
+          <span className="whitespace-pre-line break-words">
+            <RichText text={result.explanation} />
+          </span>
         </div>
       )}
     </li>
@@ -208,7 +213,9 @@ function Option({ name, multiple, label, chosen, right, onChange }: OptionProps)
         onChange={(event) => onChange(event.target.checked)}
         className="h-5 w-5 shrink-0 accent-[var(--emerald)]"
       />
-      <span className="min-w-0 flex-1 break-words text-base leading-8 text-[var(--emerald-deep)]">{label}</span>
+      <span className="min-w-0 flex-1 break-words text-base leading-8 text-[var(--emerald-deep)]">
+        <RichText text={label} />
+      </span>
       {graded && (right || chosen) && (
         <span className={`flex shrink-0 items-center gap-1 text-xs font-bold ${right ? "text-emerald-700" : "text-red-600"}`}>
           {right ? <Check size={16} /> : <X size={16} />} {note}

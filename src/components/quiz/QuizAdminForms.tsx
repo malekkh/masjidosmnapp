@@ -159,7 +159,7 @@ function QuestionFields({ question }: { question?: AdminQuestion }) {
       </fieldset>
 
       <label className={labelClass}>
-        توضيح أو دليل <span className="font-normal text-[var(--muted)]">(اختياري، يظهر مع النتيجة)</span>
+        توضيح أو دليل <span className="font-normal text-[var(--muted)]">(اختياري، يظهر مع النتيجة. ضع الآيات بين ﴿ ﴾ لتظهر بخط المصحف)</span>
         <textarea name="explanation" rows={2} maxLength={2000} defaultValue={question?.explanation ?? ""} className={`${inputClass} leading-8`} />
       </label>
       <label className={`${labelClass} max-w-48`}>
