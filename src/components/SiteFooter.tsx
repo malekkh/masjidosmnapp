@@ -4,13 +4,6 @@ import SiteLogo from "@/components/SiteLogo";
 import SocialLinks from "@/components/SocialLinks";
 import { MOSQUE_LOCATION_NAME, MOSQUE_MAPS_URL } from "@/lib/constants";
 
-const footerLinks = [
-  { href: "/media", label: "المرئيات" },
-  { href: "/ibadah", label: "أحكام العبادات" },
-  { href: "/announcements", label: "الإعلانات" },
-  { href: "/about", label: "نبذة عن المسجد" },
-];
-
 export default function SiteFooter() {
   return (
     <footer className="relative bg-[var(--emerald-deep)] text-white">
@@ -22,18 +15,13 @@ export default function SiteFooter() {
           </Link>
           <div>
             <p className="mx-auto max-w-xl text-sm leading-relaxed text-emerald-100/70">
-              منبرٌ للعلم والذكر، نقرّب إليكم المحاضرات والمجالس العلمية وخطب الجمعة.
+              منبرٌ للعلم والذكر، يجمع لكم كل ما ينفعكم في دينكم وأخبار مسجدكم
             </p>
           </div>
           <SocialLinks />
         </div>
 
-        <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-emerald-100/80">
-          {footerLinks.map((link) => (
-            <Link key={link.href} href={link.href} className="transition-colors hover:text-[var(--amber)]">
-              {link.label}
-            </Link>
-          ))}
+        <div className="flex justify-center text-sm text-emerald-100/80">
           <a
             href={MOSQUE_MAPS_URL}
             target="_blank"
@@ -42,7 +30,7 @@ export default function SiteFooter() {
           >
             <MapPin size={15} /> {MOSQUE_LOCATION_NAME}
           </a>
-        </nav>
+        </div>
 
         <p className="mt-8 border-t border-white/10 pt-5 text-center text-xs text-emerald-100/50">
           © {new Date().getFullYear()} مسجد عثمان بن عفان · {MOSQUE_LOCATION_NAME}

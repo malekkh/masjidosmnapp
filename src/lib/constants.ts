@@ -1,5 +1,5 @@
 export const MOSQUE_NAME = "مسجد عثمان بن عفان";
-export const MOSQUE_LOCATION_NAME = "برقايل - عكار";
+export const MOSQUE_LOCATION_NAME = "برقايل - عكار - شمال لبنان";
 
 // Berqayel (Berkail), Akkar Governorate, Lebanon
 export const MOSQUE_COORDINATES = {

@@ -15,7 +15,6 @@ import {
   ListChecks,
   Megaphone,
   MoonStar,
-  Scale,
   ShieldCheck,
   Sparkles,
   Star,
@@ -65,14 +64,11 @@ export default async function Home() {
     getSiteStats(),
   ]);
 
-  const statTiles = [
-    ...sections.map((section) => ({
-      label: section.name,
-      value: stats.sectionCounts[section.slug] ?? 0,
-      icon: mediaIcon(section.icon),
-    })),
-    { label: "حكمًا فقهيًا موثّقًا", value: stats.rulings, icon: Scale },
-  ];
+  const statTiles = sections.map((section) => ({
+    label: section.name,
+    value: stats.sectionCounts[section.slug] ?? 0,
+    icon: mediaIcon(section.icon),
+  }));
 
   return (
     <main className="min-h-screen">
@@ -145,7 +141,7 @@ export default async function Home() {
         {/* By the numbers */}
         <section className="mx-auto max-w-7xl px-5 lg:px-10">
           <SectionHeading badge="بالأرقام" icon={Sparkles} title="عطاء المسجد العلمي" description="ما نُشر حتى اليوم على منصة المسجد" />
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          <div className={`grid grid-cols-2 gap-3 sm:gap-5 ${statTiles.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
             {statTiles.map(({ label, value, icon: Icon }, index) => (
               <div
                 key={label}

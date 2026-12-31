@@ -83,12 +83,11 @@ export async function getRelatedMedia(sectionId: string, excludeId: string, limi
 /** Figures for the homepage "by the numbers" section. */
 export async function getSiteStats() {
   const sql = await db();
-  const [stats] = await sql<{ sectionCounts: Record<string, number>; rulings: number }[]>`
+  const [stats] = await sql<{ sectionCounts: Record<string, number> }[]>`
     select
       (select coalesce(jsonb_object_agg(s.slug, (
          select count(*) from media_items i where i.section_id = s.id and i.published = true
-       )), '{}'::jsonb) from media_sections s) as "sectionCounts",
-      (select count(*)::int from ibadah_rulings where verified = true) as rulings
+       )), '{}'::jsonb) from media_sections s) as "sectionCounts"
   `;
   return stats;
 }
