@@ -97,7 +97,8 @@ export default async function IbadahRulingPage({ params }: { params: Promise<{ s
           )}
 
           <div className="mt-6 border-t border-[var(--line)] pt-6">
-            <div className="space-y-3">
+            {/* One card for the whole answer: its lines belong together. */}
+            <div className="space-y-3 rounded-xl border border-r-4 border-[var(--line)] border-r-[var(--emerald)]/70 bg-[#f9fbfa] px-4 py-4 pr-5 text-sm leading-8 text-[var(--emerald-deep)] sm:text-base">
               {descriptionLines.map((line, index) => {
                 const colonIndex = line.indexOf(":");
                 const separatorIndex = colonIndex >= 0 && colonIndex <= 40 ? colonIndex : -1;
@@ -105,13 +106,9 @@ export default async function IbadahRulingPage({ params }: { params: Promise<{ s
                 const content = separatorIndex > 0 ? line.slice(separatorIndex + 1).trim() : line;
 
                 return (
-                  <p
-                    key={`${index}-${line.slice(0, 30)}`}
-                    className="relative rounded-xl border border-[var(--line)] bg-[#f9fbfa] px-4 py-3 pr-5 text-sm leading-8 text-[var(--emerald-deep)] sm:text-base"
-                  >
-                    <span className="absolute right-0 top-3 h-6 w-1 rounded-l-full bg-[var(--emerald)]/70" />
+                  <p key={`${index}-${line.slice(0, 30)}`}>
                     {label && (
-                      <strong className="ml-1 text-[var(--emerald-deep)]">
+                      <strong className="ml-1">
                         {formatInlineText(label)}
                       </strong>
                     )}
