@@ -44,8 +44,9 @@ export default function Hero({ sections }: { sections: MediaSection[] }) {
               className="mx-auto h-auto w-full max-w-[36rem] drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]"
             />
           </h1>
-          <p className="mx-auto mt-6 max-w-lg text-base leading-8 text-white/90 md:text-lg">
-            بوابتك إلى الدروس العلمية، والخطب المنبرية، وأخبار المسجد.
+          <p className="mt-4 text-base font-medium text-[var(--amber)] drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)] sm:text-lg">برقايل - عكار - شمال لبنان</p>
+          <p className="mx-auto mt-4 max-w-lg text-base leading-8 text-white/90 md:text-lg">
+            بوابتك إلى العلم الشرعي والعبادة وأخبار المسجد
           </p>
           <div className="mt-8">
             <SearchBar sections={sections} glass />
