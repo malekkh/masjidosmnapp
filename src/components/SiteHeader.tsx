@@ -5,6 +5,7 @@ import SiteLogo from "@/components/SiteLogo";
 
 const navLinks: NavLink[] = [
   { href: "/", label: "الرئيسية" },
+  { href: "/quran", label: "القرآن" },
   { href: "/media", label: "المرئيات" },
   { href: "/adhkar", label: "أذكار" },
   { href: "/ibadah", label: "العبادات" },

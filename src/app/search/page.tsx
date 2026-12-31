@@ -8,7 +8,9 @@ import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import Skeleton from "@/components/Skeleton";
 import { BOOK_SLUGS, BOOKS } from "@/lib/books";
+import { amiriQuran } from "@/lib/fonts";
 import { getMediaSections } from "@/lib/media";
+import { searchQuran } from "@/lib/quran";
 import { formatAnnouncementWhen, formatLessonTime, WEEKDAYS } from "@/lib/schedule";
 import {
   SEARCH_LIMIT,
@@ -38,7 +40,7 @@ export default async function SearchPage({ searchParams }: Props) {
   const sections = await getMediaSections();
 
   return (
-    <main className="flex min-h-screen flex-col">
+    <main className={`flex min-h-screen flex-col ${amiriQuran.variable}`}>
       <SiteHeader />
       <div className="mx-auto w-full max-w-4xl flex-1 px-5 pb-16 pt-10">
         <h1 className="mb-6 text-center text-3xl font-bold text-[var(--emerald-deep)]">البحث في الموقع</h1>
@@ -46,7 +48,7 @@ export default async function SearchPage({ searchParams }: Props) {
         <SearchBar key={`bar|${query}|${section}`} sections={sections} defaultQuery={query} defaultSection={section} />
 
         {words.length === 0 ? (
-          <p className="mt-10 text-center text-sm text-[var(--muted)]">اكتب كلمة من حرفين على الأقل للبحث في المرئيات والأحكام والأذكار وأسماء الله الحسنى وفضائل الأعمال والتنبيهات والأسئلة والاختبارات والإعلانات ونبذة المسجد.</p>
+          <p className="mt-10 text-center text-sm text-[var(--muted)]">اكتب كلمة من حرفين على الأقل للبحث في القرآن الكريم والمرئيات والأحكام والأذكار وأسماء الله الحسنى وفضائل الأعمال والتنبيهات والأسئلة والاختبارات والإعلانات ونبذة المسجد.</p>
         ) : (
           <Suspense key={`results|${query}|${section}`} fallback={<ResultsSkeleton />}>
             <Results query={query} words={words} section={section} />
@@ -61,7 +63,7 @@ export default async function SearchPage({ searchParams }: Props) {
 async function Results({ query, words, section }: { query: string; words: string[]; section: string }) {
   const sections = await getMediaSections();
   const mediaSection = sections.find(({ slug }) => section === `media.${slug}`);
-  const known = mediaSection || ["rulings", "adhkar", ...BOOK_SLUGS, "quiz", "announcements", "about"].includes(section);
+  const known = mediaSection || ["quran", "rulings", "adhkar", ...BOOK_SLUGS, "quiz", "announcements", "about"].includes(section);
   const wants = (kind: string) => !known || section === kind;
 
   const [media, rulings, announcements, lessons, dhikr, quizzes] = await Promise.all([
@@ -72,12 +74,33 @@ async function Results({ query, words, section }: { query: string; words: string
     wants("adhkar") ? searchDhikr(words) : [],
     wants("quiz") ? searchQuizzes(words) : [],
   ]);
+  const quran = wants("quran") ? searchQuran(words, section === "quran" ? SEARCH_LIMIT : 5) : { count: 0, ayahs: [] };
   const about = wants("about") ? searchAbout(words) : null;
   const books = BOOK_SLUGS.map((slug) => ({ slug, chapters: wants(slug) ? searchBook(slug, words) : [] })).filter(({ chapters }) => chapters.length > 0);
-  const found = Boolean(about) || books.length + media.length + rulings.length + announcements.length + lessons.length + dhikr.length + quizzes.length > 0;
+  const found = Boolean(about) || quran.count + books.length + media.length + rulings.length + announcements.length + lessons.length + dhikr.length + quizzes.length > 0;
 
   return (
     <div className="mt-10 space-y-10">
+      {quran.count > 0 && (
+        <Group title="القرآن الكريم" count={quran.count}>
+          {quran.ayahs.map(({ surah, ayah, name, text }) => (
+            <Row
+              key={`${surah}:${ayah}`}
+              href={`/quran/${surah}#ayah-${ayah}`}
+              title={`سورة ${name}، الآية ${ayah.toLocaleString("ar-LB")}`}
+              detail={<span className="font-quran text-lg leading-[2.2] text-[var(--emerald-deep)]">{text}</span>}
+            />
+          ))}
+          {quran.count > quran.ayahs.length &&
+            (section === "quran" ? (
+              <p className="px-2 text-xs text-[var(--muted)]">تظهر أول {SEARCH_LIMIT.toLocaleString("ar-LB")} آية. أضف كلمة أخرى لتضييق البحث.</p>
+            ) : (
+              <Link href={`/search?q=${encodeURIComponent(query)}&section=quran`} className="inline-block px-2 text-sm font-bold text-[var(--emerald)] hover:underline">
+                المزيد من الآيات ←
+              </Link>
+            ))}
+        </Group>
+      )}
       {lessons.length > 0 && (
         <Group title="الدروس الأسبوعية" count={lessons.length}>
           {lessons.map((lesson) => (
@@ -181,7 +204,7 @@ function Group({ title, count, children }: { title: string; count: number; child
   );
 }
 
-function Row({ href, title, detail }: { href: string; title: string; detail?: string }) {
+function Row({ href, title, detail }: { href: string; title: string; detail?: React.ReactNode }) {
   return (
     <Link
       href={href}

@@ -52,6 +52,7 @@ export default function SearchBar({ sections, defaultQuery, defaultSection = "",
           className="h-full w-full cursor-pointer appearance-none truncate rounded-xl bg-transparent pe-7 ps-3 text-xs sm:text-sm font-bold outline-none [&>option]:bg-white [&>option]:text-[var(--emerald-deep)]"
         >
           <option value="">كل الأقسام</option>
+          <option value="quran">القرآن الكريم</option>
           {sections.map((section) => (
             <option key={section.id} value={`media.${section.slug}`}>
               {section.name}

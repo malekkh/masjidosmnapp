@@ -22,7 +22,7 @@ export default function NavLinks({ links }: { links: NavLink[] }) {
             key={link.href}
             href={link.href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+            className={`whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium xl:px-3 transition-colors ${
               active
                 ? "bg-[var(--tint)] text-[var(--emerald)]"
                 : "text-[var(--muted)] hover:bg-[var(--tint-soft)] hover:text-[var(--emerald)]"

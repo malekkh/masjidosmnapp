@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   Award,
   BookOpen,
+  BookOpenText,
   CalendarDays,
   ChevronLeft,
   CircleDotDashed,
@@ -88,6 +89,20 @@ export default async function Home() {
         {/* Services */}
         <section className="mx-auto max-w-7xl px-5 lg:px-10">
           <SectionHeading badge="خدمات المسجد" icon={LayoutGrid} title="كل ما تحتاجه في مكان واحد" />
+          {/* The Quran, across the full width above the other services. */}
+          <Link
+            href="/quran"
+            className="hero-pattern group mb-2.5 flex items-center gap-4 rounded-2xl border-2 border-[var(--amber)] p-4 text-white shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg sm:mb-5 sm:gap-6 sm:p-7"
+          >
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--amber)] text-[var(--emerald-deep)] sm:h-16 sm:w-16">
+              <BookOpenText className="size-6 sm:size-8" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <strong className="block text-lg font-bold text-[var(--amber)] sm:text-2xl">القرآن الكريم وتفسيره</strong>
+              <small className="mt-1 block text-xs leading-6 text-white/80 sm:text-base">اقرأ بالرسم العثماني، واضغط على الآية لقراءة تفسيرها الميسر</small>
+            </span>
+            <ChevronLeft className="shrink-0 text-white/70 transition-transform group-hover:-translate-x-1" size={22} />
+          </Link>
           {/* 3 cards a row on phones and tablets (see serviceSpan), 5 on large screens. Phones show only icon and title. */}
           <div className="grid grid-cols-3 gap-2.5 sm:gap-5 lg:grid-cols-5">
             {services.map((service) => {
