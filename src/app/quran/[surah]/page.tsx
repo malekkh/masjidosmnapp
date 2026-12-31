@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
-import QuranSources from "@/components/quran/QuranSources";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { countAyahs, juzColor, toArabic, TYPE_LABEL } from "@/components/quran/shared";
 import SurahReader from "@/components/quran/SurahReader";
 import SiteFooter from "@/components/SiteFooter";
@@ -72,17 +71,6 @@ export default async function SurahPage({ params }: Props) {
             </Link>
           )}
         </nav>
-        <p className="mt-6 text-center text-sm">
-          <a
-            href={`https://surahquran.com/page/${surah.number}.html`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 font-bold text-[var(--gold-dark)] hover:underline"
-          >
-            <ExternalLink size={15} /> المزيد من التفاسير لهذه السورة في موقع surahquran.com
-          </a>
-        </p>
-        <QuranSources />
       </div>
       <SiteFooter />
     </main>

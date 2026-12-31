@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import QuranSources from "@/components/quran/QuranSources";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { ABOUT_CLOSING, ABOUT_PARAGRAPHS } from "@/lib/about";
@@ -39,6 +40,7 @@ export default function AboutPage() {
         <p className="hero-pattern mt-8 rounded-3xl px-6 py-10 text-center text-lg font-bold leading-10 text-white sm:px-12 sm:text-2xl sm:leading-[1.9]">
           {ABOUT_CLOSING}
         </p>
+        <QuranSources />
       </article>
       <SiteFooter />
     </main>
