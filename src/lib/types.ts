@@ -8,14 +8,6 @@ export type Profile = {
   created_at: string;
 };
 
-export type SocialLink = {
-  id: string;
-  platform: string;
-  url: string;
-  sort_order: number;
-  created_at: string;
-};
-
 export type Announcement = {
   id: string;
   title: string;

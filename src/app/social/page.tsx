@@ -2,12 +2,10 @@ import Link from "next/link";
 import { ExternalLink, MapPin, Share2 } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import { db } from "@/lib/db";
-import type { SocialLink } from "@/lib/types";
 import { FacebookIcon, InstagramIcon, SOCIAL_BRAND, TiktokIcon, WhatsappIcon, YoutubeIcon } from "@/components/icons/SocialIcons";
-import { MOSQUE_MAPS_URL } from "@/lib/constants";
+import { MOSQUE_MAPS_URL, SOCIAL_LINKS, type SocialPlatform } from "@/lib/constants";
 
-const PLATFORM_META: Record<string, { label: string; Icon: (props: { size?: number; className?: string }) => React.JSX.Element }> = {
+const PLATFORM_META: Record<SocialPlatform, { label: string; Icon: (props: { size?: number; className?: string }) => React.JSX.Element }> = {
   whatsapp: { label: "واتساب", Icon: WhatsappIcon },
   facebook: { label: "فيسبوك", Icon: FacebookIcon },
   instagram: { label: "إنستغرام", Icon: InstagramIcon },
@@ -15,10 +13,7 @@ const PLATFORM_META: Record<string, { label: string; Icon: (props: { size?: numb
   tiktok: { label: "تيك توك", Icon: TiktokIcon },
 };
 
-export default async function SocialPage() {
-  const sql = await db();
-  const links = await sql<SocialLink[]>`select * from social_links order by sort_order`;
-
+export default function SocialPage() {
   return (
     <main className="min-h-screen">
       <SiteHeader />
@@ -48,46 +43,39 @@ export default async function SocialPage() {
           <ExternalLink className="shrink-0 text-[var(--muted)]" size={18} />
         </a>
 
-        {links.length === 0 ? (
-          <p className="mt-4 rounded-2xl border border-dashed border-[var(--line)] p-8 text-center text-sm text-[var(--muted)]">
-            لا توجد حسابات تواصل اجتماعي متاحة حاليًا.
-          </p>
-        ) : (
-          <div className="mt-4 grid gap-4 pb-16 sm:grid-cols-2">
-            {links.map((link) => {
-              const meta = PLATFORM_META[link.platform];
-              const Icon = meta?.Icon ?? ExternalLink;
-              const brand = SOCIAL_BRAND[link.platform];
-              return (
-                <a
-                  key={link.id}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-4 rounded-2xl border border-[var(--line)] bg-white p-5 transition hover:border-[var(--emerald)]"
-                >
-                  {brand ? (
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-sm" style={brand.tile}>
-                      <span className="flex" style={brand.icon}>
-                        <Icon size={24} />
-                      </span>
+        <div className="mt-4 grid gap-4 pb-16 sm:grid-cols-2">
+          {SOCIAL_LINKS.map((link) => {
+            const { label, Icon } = PLATFORM_META[link.platform];
+            const brand = SOCIAL_BRAND[link.platform];
+            return (
+              <a
+                key={link.platform}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-4 rounded-2xl border border-[var(--line)] bg-white p-5 transition hover:border-[var(--emerald)]"
+              >
+                {brand ? (
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-sm" style={brand.tile}>
+                    <span className="flex" style={brand.icon}>
+                      <Icon size={24} />
                     </span>
-                  ) : (
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e7f1eb] text-[var(--emerald)]">
-                      <Icon size={22} />
-                    </span>
-                  )}
-                  <span className="flex-1">
-                    <strong className="block text-base text-[var(--emerald-deep)]">
-                      {meta?.label ?? link.platform}
-                    </strong>
                   </span>
-                  <ExternalLink className="shrink-0 text-[var(--muted)]" size={18} />
-                </a>
-              );
-            })}
-          </div>
-        )}
+                ) : (
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e7f1eb] text-[var(--emerald)]">
+                    <Icon size={22} />
+                  </span>
+                )}
+                <span className="flex-1">
+                  <strong className="block text-base text-[var(--emerald-deep)]">
+                    {label}
+                  </strong>
+                </span>
+                <ExternalLink className="shrink-0 text-[var(--muted)]" size={18} />
+              </a>
+            );
+          })}
+        </div>
       </div>
       <SiteFooter />
     </main>

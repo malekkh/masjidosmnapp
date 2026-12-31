@@ -11,6 +11,17 @@ export const MOSQUE_COORDINATES = {
 // (https://masjid-osman-bn-affan-berqayel.netlify.app/).
 export const MOSQUE_MAPS_URL = "https://maps.google.com/?q=مسجد+عثمان+بن+عفان+برقايل+عكار";
 
+/** The mosque's accounts, in display order. Kept here, not in the database, because the footer is on every page. */
+export const SOCIAL_LINKS = [
+  { platform: "whatsapp", url: "https://whatsapp.com/channel/0029VaxPnt835fM3uGevMV1R" },
+  { platform: "facebook", url: "https://www.facebook.com/share/1H537z2u5D/" },
+  { platform: "instagram", url: "https://www.instagram.com/masjid_osman_bn_affan" },
+  { platform: "youtube", url: "https://youtube.com/@masjid_osman_bn_affan" },
+  { platform: "tiktok", url: "https://www.tiktok.com/@masjid_osman_bn_affan" },
+] as const;
+
+export type SocialPlatform = (typeof SOCIAL_LINKS)[number]["platform"];
+
 // Aladhan calculation method: 5 = Egyptian General Authority of Survey (Fajr 19.5°, Isha 17.5°)
 // Used across Lebanon/Syria/Egypt — Aladhan has no dedicated Lebanese Dar al-Fatwa preset.
 export const PRAYER_TIMES_METHOD = 5;

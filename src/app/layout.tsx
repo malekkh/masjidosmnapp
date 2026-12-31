@@ -15,6 +15,9 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
+// Pages that need no data are prerendered. Once a day is enough to keep the year in the footer right.
+export const revalidate = 86400;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ar" dir="rtl" data-scroll-behavior="smooth" className={`${alexandria.variable} h-full antialiased`}>

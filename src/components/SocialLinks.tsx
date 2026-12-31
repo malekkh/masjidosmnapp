@@ -1,9 +1,7 @@
-import { ExternalLink } from "lucide-react";
-import { db } from "@/lib/db";
-import type { SocialLink } from "@/lib/types";
 import { FacebookIcon, InstagramIcon, TiktokIcon, WhatsappIcon, YoutubeIcon } from "@/components/icons/SocialIcons";
+import { SOCIAL_LINKS, type SocialPlatform } from "@/lib/constants";
 
-const ICONS: Record<string, (props: { size?: number; className?: string }) => React.JSX.Element> = {
+const ICONS: Record<SocialPlatform, (props: { size?: number; className?: string }) => React.JSX.Element> = {
   whatsapp: WhatsappIcon,
   facebook: FacebookIcon,
   instagram: InstagramIcon,
@@ -11,18 +9,14 @@ const ICONS: Record<string, (props: { size?: number; className?: string }) => Re
   tiktok: TiktokIcon,
 };
 
-export default async function SocialLinks() {
-  const sql = await db();
-  const links = await sql<SocialLink[]>`select * from social_links order by sort_order`;
-  if (links.length === 0) return null;
-
+export default function SocialLinks() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-3">
-      {links.map((link) => {
-        const Icon = ICONS[link.platform] ?? ExternalLink;
+      {SOCIAL_LINKS.map((link) => {
+        const Icon = ICONS[link.platform];
         return (
           <a
-            key={link.id}
+            key={link.platform}
             href={link.url}
             target="_blank"
             rel="noopener noreferrer"
