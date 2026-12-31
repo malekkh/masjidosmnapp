@@ -36,6 +36,34 @@ export async function getQuizzes() {
   `;
 }
 
+const LEVELS = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس"];
+
+export type QuizLevel = QuizSummary & { level: number; levelName: string; difficulty: string | null };
+export type QuizTopic = { name: string; levels: QuizLevel[] };
+
+/**
+ * Groups quizzes titled "الموضوع – المستوى الأول (سهل)" by topic, easiest level first. The title is all there is
+ * to go by; quizzes titled any other way are returned in `others`.
+ */
+export function groupQuizzes(quizzes: readonly QuizSummary[]) {
+  const topics = new Map<string, QuizTopic>();
+  const others: QuizSummary[] = [];
+  for (const quiz of quizzes) {
+    const match = quiz.title.match(/^(.+?)\s*[-–—:]\s*المستوى\s+(\S+)\s*(?:\((.+)\))?$/);
+    const level = match ? LEVELS.indexOf(match[2]) + 1 : 0;
+    if (!match || level === 0) {
+      others.push(quiz);
+      continue;
+    }
+    const name = match[1].trim();
+    const topic = topics.get(name) ?? { name, levels: [] };
+    topic.levels.push({ ...quiz, level, levelName: `المستوى ${match[2]}`, difficulty: match[3]?.trim() ?? null });
+    topics.set(name, topic);
+  }
+  for (const topic of topics.values()) topic.levels.sort((a, b) => a.level - b.level);
+  return { topics: [...topics.values()], others };
+}
+
 /** A quiz with its questions, published or not: the caller decides who may see it. */
 export const getQuiz = cache(async (id: string): Promise<PublicQuiz | null> => {
   const sql = await db();

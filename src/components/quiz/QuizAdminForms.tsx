@@ -44,7 +44,10 @@ function QuizFields({ quiz }: { quiz?: AdminQuiz }) {
     <div className="grid gap-4">
       <label className={labelClass}>
         عنوان الاختبار
-        <input name="title" required minLength={2} maxLength={150} defaultValue={quiz?.title} placeholder="مثال: أركان الإسلام" className={inputClass} />
+        <input name="title" required minLength={2} maxLength={150} defaultValue={quiz?.title} placeholder="مثال: الفقه – المستوى الأول (سهل)" className={inputClass} />
+        <span className="mt-1 block text-xs font-normal leading-6 text-[var(--muted)]">
+          ليظهر الاختبار داخل بطاقة موضوعه، اكتب العنوان هكذا: الموضوع – المستوى الأول (سهل)
+        </span>
       </label>
       <label className={labelClass}>
         الوصف <span className="font-normal text-[var(--muted)]">(اختياري)</span>
